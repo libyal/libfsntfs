@@ -360,6 +360,13 @@ on_error:
 			 &( internal_file_entry->directory_entries_tree ),
 			 NULL );
 		}
+		if( internal_file_entry->attributes_array != NULL )
+		{
+			libcdata_array_free(
+			 &( internal_file_entry->attributes_array ),
+			 (int (*)(intptr_t **, libcerror_error_t **)) &libfsntfs_internal_attribute_free,
+			 NULL );
+		}
 		if( internal_file_entry->extents_array != NULL )
 		{
 			libcdata_array_free(
@@ -6199,28 +6206,31 @@ int libfsntfs_file_entry_get_sub_file_entry_by_index(
 
 			result = -1;
 		}
-		/* sub_file_entry takes over management of sub_directory_entry
-		 */
-		else if( libfsntfs_file_entry_initialize(
-			  sub_file_entry,
-			  internal_file_entry->io_handle,
-			  internal_file_entry->file_io_handle,
-			  internal_file_entry->file_system,
-			  mft_entry_index,
-			  sub_directory_entry,
-			  internal_file_entry->flags,
-			  error ) != 1 )
+		else
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create sub file entry: %d with MFT entry: %" PRIu64 ".",
-			 function,
-			 sub_file_entry_index,
-			 mft_entry_index );
+			/* sub_file_entry takes over management of sub_directory_entry
+			 */
+			if( libfsntfs_file_entry_initialize(
+			     sub_file_entry,
+			     internal_file_entry->io_handle,
+			     internal_file_entry->file_io_handle,
+			     internal_file_entry->file_system,
+			     mft_entry_index,
+			     sub_directory_entry,
+			     internal_file_entry->flags,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create sub file entry: %d with MFT entry: %" PRIu64 ".",
+				 function,
+				 sub_file_entry_index,
+				 mft_entry_index );
 
-			result = -1;
+				result = -1;
+			}
 		}
 	}
 #if defined( HAVE_LIBFSNTFS_MULTI_THREAD_SUPPORT )

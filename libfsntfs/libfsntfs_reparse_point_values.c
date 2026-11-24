@@ -208,6 +208,17 @@ int libfsntfs_reparse_point_values_read_data(
 		 0 );
 	}
 #endif
+	if( data_size < sizeof( fsntfs_reparse_point_t ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid data size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (fsntfs_reparse_point_t *) data )->tag,
 	 reparse_point_values->tag );
@@ -283,6 +294,20 @@ int libfsntfs_reparse_point_values_read_data(
 	}
 	if( reparse_point_values->tag == 0x80000017 )
 	{
+		/* The WOF reparse data contains the compression method at offset 12
+		 */
+		if( ( reparse_point_values->reparse_data == NULL )
+		 || ( reparse_point_values->reparse_data_size < 16 ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid reparse data size value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint32_little_endian(
 		 &( reparse_point_values->reparse_data[ 12 ] ),
 		 reparse_point_values->compression_method );
@@ -326,6 +351,18 @@ int libfsntfs_reparse_point_values_read_data(
 	else if( ( reparse_point_values->tag == 0xa0000003 )
 	      || ( reparse_point_values->tag == 0xa000000c ) )
 	{
+		if( ( reparse_point_values->reparse_data == NULL )
+		 || ( reparse_point_values->reparse_data_size < sizeof( fsntfs_mount_point_reparse_data_t ) ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid reparse data size value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
 		byte_stream_copy_to_uint16_little_endian(
 		 ( (fsntfs_mount_point_reparse_data_t *) reparse_point_values->reparse_data )->substitute_name_offset,
 		 reparse_point_values->substitute_name_offset );
