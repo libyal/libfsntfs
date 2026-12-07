@@ -747,7 +747,8 @@ int fsntfs_test_security_descriptor_values_read_buffer(
 
 	/* Test libfsntfs_security_descriptor_values_read_buffer with libfsntfs_security_descriptor_values_read_data failing
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Clean up
 	 */
@@ -974,7 +975,8 @@ int fsntfs_test_security_descriptor_values_read_stream(
 	libcerror_error_free(
 	 &error );
 
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Clean up
 	 */

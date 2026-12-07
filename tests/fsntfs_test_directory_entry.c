@@ -309,7 +309,8 @@ int fsntfs_test_directory_entry_clone(
 	 "error",
 	 error );
 
-/* TODO add file name values */
+/* TODO add file name values
+ */
 
 	/* Test regular cases
 	 */

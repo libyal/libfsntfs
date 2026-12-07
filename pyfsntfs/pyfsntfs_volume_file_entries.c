@@ -161,7 +161,7 @@ PyObject *pyfsntfs_volume_file_entries_new(
            uint64_t number_of_file_entries )
 {
 	pyfsntfs_volume_file_entries_t *pyfsntfs_volume_file_entries = NULL;
-	static char *function                                       = "pyfsntfs_volume_file_entries_new";
+	static char *function                                        = "pyfsntfs_volume_file_entries_new";
 
 	if( volume_object == NULL )
 	{

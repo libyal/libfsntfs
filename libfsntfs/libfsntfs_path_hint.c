@@ -86,7 +86,12 @@ int libfsntfs_path_hint_initialize(
 		 "%s: unable to clear path hint.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *path_hint );
+
+		*path_hint = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

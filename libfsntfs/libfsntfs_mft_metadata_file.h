@@ -26,11 +26,11 @@
 #include <types.h>
 
 #include "libfsntfs_extern.h"
+#include "libfsntfs_file_system.h"
 #include "libfsntfs_io_handle.h"
 #include "libfsntfs_libbfio.h"
 #include "libfsntfs_libcerror.h"
 #include "libfsntfs_libcthreads.h"
-#include "libfsntfs_file_system.h"
 #include "libfsntfs_types.h"
 
 #if defined( __cplusplus )

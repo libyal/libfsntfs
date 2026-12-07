@@ -88,7 +88,12 @@ int libfsntfs_sds_index_value_initialize(
 		 "%s: unable to clear $SDS index value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *sds_index_value );
+
+		*sds_index_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -200,7 +205,7 @@ int libfsntfs_sds_index_value_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported $SDS index value size: %" PRIzd "\n",
+		 "%s: unsupported $SDS index value size: %" PRIzu ".",
 		 function,
 		 data_size );
 

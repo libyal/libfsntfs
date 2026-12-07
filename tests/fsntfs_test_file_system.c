@@ -36,8 +36,11 @@
 #include "fsntfs_test_unused.h"
 
 #include "../libfsntfs/libfsntfs_definitions.h"
-#include "../libfsntfs/libfsntfs_io_handle.h"
 #include "../libfsntfs/libfsntfs_file_system.h"
+#include "../libfsntfs/libfsntfs_io_handle.h"
+#include "../libfsntfs/libfsntfs_mft_entry.h"
+#include "../libfsntfs/libfsntfs_path_hint.h"
+#include "../libfsntfs/libfsntfs_security_descriptor_values.h"
 
 uint8_t fsntfs_test_file_system_data1[ 16384 ] = {
 	0x46, 0x49, 0x4c, 0x45, 0x30, 0x00, 0x03, 0x00, 0xb7, 0x4e, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -1554,6 +1557,450 @@ on_error:
 	return( 0 );
 }
 
+/* Tests libfsntfs_file_system_read_bitmap, read_security_descriptors,
+ * get_number_of_mft_entries, get_mft_entry_by_index, get_mft_entry_by_index_no_cache,
+ * get_security_descriptor_values_by_identifier, and get_path_hint
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_file_system_operations(
+     void )
+{
+	uint8_t volume_data[ 32768 ];
+
+	libbfio_handle_t *file_io_handle                                   = NULL;
+	libcerror_error_t *error                                           = NULL;
+	libfsntfs_file_system_t *file_system                               = NULL;
+	libfsntfs_io_handle_t *io_handle                                   = NULL;
+	libfsntfs_mft_entry_t *mft_entry                                   = NULL;
+	libfsntfs_path_hint_t *path_hint                                   = NULL;
+	libfsntfs_security_descriptor_values_t *security_descriptor_values = NULL;
+	uint64_t number_of_mft_entries                                     = 0;
+	int result                                                         = 0;
+
+	/* Initialize test with synthetic NTFS volume
+	 */
+	result = fsntfs_test_build_synthetic_ntfs_volume(
+	          volume_data,
+	          32768 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsntfs_test_open_file_io_handle(
+	          &file_io_handle,
+	          volume_data,
+	          32768,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->bytes_per_sector   = 512;
+	io_handle->cluster_block_size = 4096;
+	io_handle->mft_entry_size     = 1024;
+	io_handle->index_entry_size   = 4096;
+
+	result = libfsntfs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_read_mft(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test read_bitmap
+	 */
+	result = libfsntfs_file_system_read_bitmap(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_read_bitmap(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test read_security_descriptors
+	 */
+	result = libfsntfs_file_system_read_security_descriptors(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_read_security_descriptors(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_number_of_mft_entries
+	 */
+	result = libfsntfs_file_system_get_number_of_mft_entries(
+	          file_system,
+	          &number_of_mft_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "number_of_mft_entries",
+	 number_of_mft_entries,
+	 (uint64_t) 12 );
+
+	result = libfsntfs_file_system_get_number_of_mft_entries(
+	          NULL,
+	          &number_of_mft_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_file_system_get_number_of_mft_entries(
+	          file_system,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_mft_entry_by_index and get_mft_entry_by_index_no_cache
+	 */
+	result = libfsntfs_file_system_get_mft_entry_by_index(
+	          file_system,
+	          file_io_handle,
+	          5,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "mft_entry",
+	 mft_entry );
+
+	mft_entry = NULL;
+
+	result = libfsntfs_file_system_get_mft_entry_by_index(
+	          NULL,
+	          file_io_handle,
+	          5,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_file_system_get_mft_entry_by_index_no_cache(
+	          file_system,
+	          file_io_handle,
+	          5,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "mft_entry",
+	 mft_entry );
+
+	result = libfsntfs_mft_entry_free(
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_get_mft_entry_by_index_no_cache(
+	          NULL,
+	          file_io_handle,
+	          5,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_security_descriptor_values_by_identifier
+	 */
+	result = libfsntfs_file_system_get_security_descriptor_values_by_identifier(
+	          file_system,
+	          file_io_handle,
+	          256,
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "security_descriptor_values",
+	 security_descriptor_values );
+
+	result = libfsntfs_security_descriptor_values_free(
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_get_security_descriptor_values_by_identifier(
+	          NULL,
+	          file_io_handle,
+	          256,
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test get_path_hint (cached and error cases)
+	 */
+	result = libfsntfs_file_system_get_path_hint(
+	          file_system,
+	          file_io_handle,
+	          ( (uint64_t) 1 << 48 ) | 10,
+	          &path_hint,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "path_hint",
+	 path_hint );
+
+	/* Second call hits path_hints_tree cache
+	 */
+	result = libfsntfs_file_system_get_path_hint(
+	          file_system,
+	          file_io_handle,
+	          ( (uint64_t) 1 << 48 ) | 10,
+	          &path_hint,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_get_path_hint(
+	          NULL,
+	          file_io_handle,
+	          ( (uint64_t) 1 << 48 ) | 10,
+	          &path_hint,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_file_system_get_path_hint(
+	          file_system,
+	          file_io_handle,
+	          ( (uint64_t) 1 << 48 ) | 10,
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_file_system_get_path_hint(
+	          file_system,
+	          file_io_handle,
+	          ( (uint64_t) 1 << 48 ) | 10,
+	          &path_hint,
+	          -1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsntfs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( security_descriptor_values != NULL )
+	{
+		libfsntfs_security_descriptor_values_free(
+		 &security_descriptor_values,
+		 NULL );
+	}
+	if( mft_entry != NULL )
+	{
+		libfsntfs_mft_entry_free(
+		 &mft_entry,
+		 NULL );
+	}
+	if( file_system != NULL )
+	{
+		libfsntfs_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		fsntfs_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1585,17 +2032,9 @@ int main(
 	 "libfsntfs_file_system_read_mft",
 	 fsntfs_test_file_system_read_mft );
 
-	/* TODO add tests for libfsntfs_file_system_read_bitmap */
-
-	/* TODO add tests for libfsntfs_file_system_read_security_descriptors */
-
-	/* TODO add tests for libfsntfs_file_system_get_number_of_mft_entries */
-
-	/* TODO add tests for libfsntfs_file_system_get_mft_entry_by_index */
-
-	/* TODO add tests for libfsntfs_file_system_get_mft_entry_by_index_no_cache */
-
-	/* TODO add tests for libfsntfs_file_system_get_security_descriptor_values_by_identifier */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_file_system_operations",
+	 fsntfs_test_file_system_operations );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -1606,6 +2045,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

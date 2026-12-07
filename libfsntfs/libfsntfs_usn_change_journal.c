@@ -190,7 +190,8 @@ int libfsntfs_usn_change_journal_initialize(
 
 		goto on_error;
 	}
-/* TODO what defines the journal block size? the index entry size? */
+	/* TODO what defines the journal block size? the index entry size?
+	 */
 	internal_usn_change_journal->journal_block_size = 0x1000;
 
 	internal_usn_change_journal->journal_block_data = (uint8_t *) memory_allocate(

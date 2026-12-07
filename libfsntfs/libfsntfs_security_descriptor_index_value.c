@@ -89,7 +89,12 @@ int libfsntfs_security_descriptor_index_value_initialize(
 		 "%s: unable to clear security descriptor index value.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *security_descriptor_index_value );
+
+		*security_descriptor_index_value = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -239,7 +244,7 @@ int libfsntfs_security_descriptor_index_value_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported security descriptor index value data size: %" PRIzd "\n",
+		 "%s: unsupported security descriptor index value data size: %" PRIzu ".",
 		 function,
 		 data_size );
 
@@ -287,7 +292,8 @@ int libfsntfs_security_descriptor_index_value_read_data(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 }
 

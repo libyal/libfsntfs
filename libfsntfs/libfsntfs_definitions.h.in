@@ -53,16 +53,19 @@
 enum LIBFSNTFS_ACCESS_FLAGS
 {
 	LIBFSNTFS_ACCESS_FLAG_READ					= 0x01,
-/* Reserved: not supported yet */
+	/* Reserved: not supported yet
+	 */
 	LIBFSNTFS_ACCESS_FLAG_WRITE					= 0x02
 };
 
 /* The file access macros
  */
 #define LIBFSNTFS_OPEN_READ						( LIBFSNTFS_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSNTFS_OPEN_WRITE						( LIBFSNTFS_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+/* Reserved: not supported yet
+ */
 #define LIBFSNTFS_OPEN_READ_WRITE					( LIBFSNTFS_ACCESS_FLAG_READ | LIBFSNTFS_ACCESS_FLAG_WRITE )
 
 /* The path segment separator
@@ -146,7 +149,7 @@ enum LIBFSNTFS_ATTRIBUTE_FLAGS
 enum LIBFSNTFS_MFT_ENTRY_FLAGS
 {
 	LIBFSNTFS_MFT_ENTRY_FLAG_IN_USE					= 0x0001,
-	LIBFSNTFS_MFT_ENTRY_FLAG_INDEX_PRESENT				= 0x0002,
+	LIBFSNTFS_MFT_ENTRY_FLAG_INDEX_PRESENT				= 0x0002
 };
 
 /* The predefined MFT entry index values
@@ -163,14 +166,14 @@ enum LIBFSNTFS_MFT_ENTRY_INDEXES
 
 	LIBFSNTFS_MFT_ENTRY_INDEX_SECURE				= 9,
 
-	LIBFSNTFS_MFT_ENTRY_INDEX_UPPERCASE				= 10,
+	LIBFSNTFS_MFT_ENTRY_INDEX_UPPERCASE				= 10
 };
 
 /* The index node flags
  */
 enum LIBFSNTFS_INDEX_NODE_FLAGS
 {
-	LIBFSNTFS_INDEX_NODE_FLAG_HAS_ALLOCATION_ATTRIBUTE		= 0x00000001UL,
+	LIBFSNTFS_INDEX_NODE_FLAG_HAS_ALLOCATION_ATTRIBUTE		= 0x00000001UL
 };
 
 /* The index value flags

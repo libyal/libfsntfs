@@ -91,7 +91,12 @@ int libfsntfs_txf_data_values_initialize(
 		 "%s: unable to clear TxF data values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *txf_data_values );
+
+		*txf_data_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -203,7 +208,7 @@ int libfsntfs_txf_data_values_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported TxF data values size: %" PRIzd "\n",
+		 "%s: unsupported TxF data values size: %" PRIzu ".",
 		 function,
 		 data_size );
 

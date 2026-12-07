@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "pyfsntfs_libfsntfs.h"
 #include "pyfsntfs_libbfio.h"
+#include "pyfsntfs_libfsntfs.h"
 #include "pyfsntfs_python.h"
 
 #if defined( __cplusplus )

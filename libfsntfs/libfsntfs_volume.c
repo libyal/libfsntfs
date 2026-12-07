@@ -780,7 +780,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -1212,7 +1212,8 @@ int libfsntfs_internal_volume_open_read(
 
 		goto on_error;
 	}
-/* TODO what about the mirror MFT ? */
+/* TODO what about the mirror MFT ?
+ */
 
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )
@@ -1240,7 +1241,8 @@ int libfsntfs_internal_volume_open_read(
 		libcnotify_printf(
 		 "Reading MFT entry: 9 ($Secure):\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( libfsntfs_file_system_read_security_descriptors(
 	     internal_volume->file_system,
 	     internal_volume->io_handle,
@@ -1313,7 +1315,8 @@ int libfsntfs_volume_has_bitlocker_drive_encryption(
 		return( -1 );
 	}
 #endif
-/* TODO implement */
+/* TODO implement
+ */
 
 #if defined( HAVE_LIBFSNTFS_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_read(
@@ -1372,7 +1375,8 @@ int libfsntfs_volume_has_volume_shadow_snapshots(
 		return( -1 );
 	}
 #endif
-/* TODO implement */
+/* TODO implement
+ */
 
 #if defined( HAVE_LIBFSNTFS_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_read(
@@ -2925,161 +2929,164 @@ int libfsntfs_internal_volume_get_mft_and_directory_entry_by_utf8_path(
 	{
 		result = 1;
 	}
-	else while( utf8_string_index < utf8_string_length )
+	else
 	{
-		if( directory_entries_tree != NULL )
-		{
-			if( libfsntfs_directory_entries_tree_free(
-			     &directory_entries_tree,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free directory entries tree.",
-				 function );
-
-				goto on_error;
-			}
-		}
-		if( libfsntfs_directory_entries_tree_initialize(
-		     &directory_entries_tree,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create directory entries tree.",
-			 function );
-
-			goto on_error;
-		}
-		if( libfsntfs_directory_entries_tree_read_from_i30_index(
-		     directory_entries_tree,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     *mft_entry,
-		     0,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read directory entries tree from MFT entry: %" PRIu64 ".",
-			 function,
-			 mft_entry_index );
-
-			goto on_error;
-		}
-		utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
-		utf8_string_segment_length = utf8_string_index;
-
 		while( utf8_string_index < utf8_string_length )
 		{
-			if( libuna_unicode_character_copy_from_utf8_rfc2279(
-			     &unicode_character,
-			     utf8_string,
-			     utf8_string_length,
-			     &utf8_string_index,
-			     error ) != 1 )
+			if( directory_entries_tree != NULL )
 			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-8 string to Unicode character.",
-				 function );
-
-				goto on_error;
-			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSNTFS_SEPARATOR )
-			 || ( unicode_character == 0 ) )
-			{
-				utf8_string_segment_length += 1;
-
-				break;
-			}
-		}
-		utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
-
-		if( utf8_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			if( safe_directory_entry != NULL )
-			{
-				if( libfsntfs_directory_entry_free(
-				     &safe_directory_entry,
+				if( libfsntfs_directory_entries_tree_free(
+				     &directory_entries_tree,
 				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-					 "%s: unable to free directory entry.",
+					 "%s: unable to free directory entries tree.",
 					 function );
 
 					goto on_error;
 				}
 			}
-			result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
-			          directory_entries_tree,
-			          internal_volume->file_io_handle,
-			          utf8_string_segment,
-			          utf8_string_segment_length,
-			          &safe_directory_entry,
-			          error );
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by UTF-8 name.",
-			 function );
+			if( libfsntfs_directory_entries_tree_initialize(
+			     &directory_entries_tree,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create directory entries tree.",
+				 function );
 
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfsntfs_directory_entry_get_mft_entry_index(
-		     safe_directory_entry,
-		     &mft_entry_index,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve MFT entry index.",
-			 function );
+				goto on_error;
+			}
+			if( libfsntfs_directory_entries_tree_read_from_i30_index(
+			     directory_entries_tree,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     *mft_entry,
+			     0,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory entries tree from MFT entry: %" PRIu64 ".",
+				 function,
+				 mft_entry_index );
 
-			goto on_error;
-		}
-		if( libfsntfs_file_system_get_mft_entry_by_index(
-		     internal_volume->file_system,
-		     internal_volume->file_io_handle,
-		     mft_entry_index,
-		     mft_entry,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve MFT entry: %" PRIu64 ".",
-			 function,
-			 mft_entry_index );
+				goto on_error;
+			}
+			utf8_string_segment        = &( utf8_string[ utf8_string_index ] );
+			utf8_string_segment_length = utf8_string_index;
 
-			goto on_error;
+			while( utf8_string_index < utf8_string_length )
+			{
+				if( libuna_unicode_character_copy_from_utf8_rfc2279(
+				     &unicode_character,
+				     utf8_string,
+				     utf8_string_length,
+				     &utf8_string_index,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-8 string to Unicode character.",
+					 function );
+
+					goto on_error;
+				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSNTFS_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf8_string_segment_length += 1;
+
+					break;
+				}
+			}
+			utf8_string_segment_length = utf8_string_index - utf8_string_segment_length;
+
+			if( utf8_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				if( safe_directory_entry != NULL )
+				{
+					if( libfsntfs_directory_entry_free(
+					     &safe_directory_entry,
+					     error ) != 1 )
+					{
+						libcerror_error_set(
+						 error,
+						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+						 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+						 "%s: unable to free directory entry.",
+						 function );
+
+						goto on_error;
+					}
+				}
+				result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
+				          directory_entries_tree,
+				          internal_volume->file_io_handle,
+				          utf8_string_segment,
+				          utf8_string_segment_length,
+				          &safe_directory_entry,
+				          error );
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by UTF-8 name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfsntfs_directory_entry_get_mft_entry_index(
+			     safe_directory_entry,
+			     &mft_entry_index,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve MFT entry index.",
+				 function );
+
+				goto on_error;
+			}
+			if( libfsntfs_file_system_get_mft_entry_by_index(
+			     internal_volume->file_system,
+			     internal_volume->file_io_handle,
+			     mft_entry_index,
+			     mft_entry,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve MFT entry: %" PRIu64 ".",
+				 function,
+				 mft_entry_index );
+
+				goto on_error;
+			}
 		}
 	}
 	if( result != 0 )
@@ -3384,161 +3391,164 @@ int libfsntfs_internal_volume_get_mft_and_directory_entry_by_utf16_path(
 	{
 		result = 1;
 	}
-	else while( utf16_string_index < utf16_string_length )
+	else
 	{
-		if( directory_entries_tree != NULL )
-		{
-			if( libfsntfs_directory_entries_tree_free(
-			     &directory_entries_tree,
-			     error ) != 1 )
-			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-				 "%s: unable to free directory entries tree.",
-				 function );
-
-				goto on_error;
-			}
-		}
-		if( libfsntfs_directory_entries_tree_initialize(
-		     &directory_entries_tree,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-			 "%s: unable to create directory entries tree.",
-			 function );
-
-			goto on_error;
-		}
-		if( libfsntfs_directory_entries_tree_read_from_i30_index(
-		     directory_entries_tree,
-		     internal_volume->io_handle,
-		     internal_volume->file_io_handle,
-		     *mft_entry,
-		     0,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read directory entries tree from MFT entry: %" PRIu64 ".",
-			 function,
-			 mft_entry_index );
-
-			goto on_error;
-		}
-		utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
-		utf16_string_segment_length = utf16_string_index;
-
 		while( utf16_string_index < utf16_string_length )
 		{
-			if( libuna_unicode_character_copy_from_ucs2(
-			     &unicode_character,
-			     utf16_string,
-			     utf16_string_length,
-			     &utf16_string_index,
-			     error ) != 1 )
+			if( directory_entries_tree != NULL )
 			{
-				libcerror_error_set(
-				 error,
-				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-				 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
-				 "%s: unable to copy UTF-16 string to Unicode character.",
-				 function );
-
-				goto on_error;
-			}
-			if( ( unicode_character == (libuna_unicode_character_t) LIBFSNTFS_SEPARATOR )
-			 || ( unicode_character == 0 ) )
-			{
-				utf16_string_segment_length += 1;
-
-				break;
-			}
-		}
-		utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
-
-		if( utf16_string_segment_length == 0 )
-		{
-			result = 0;
-		}
-		else
-		{
-			if( safe_directory_entry != NULL )
-			{
-				if( libfsntfs_directory_entry_free(
-				     &safe_directory_entry,
+				if( libfsntfs_directory_entries_tree_free(
+				     &directory_entries_tree,
 				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
 					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 					 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-					 "%s: unable to free directory entry.",
+					 "%s: unable to free directory entries tree.",
 					 function );
 
 					goto on_error;
 				}
 			}
-			result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
-			          directory_entries_tree,
-			          internal_volume->file_io_handle,
-			          utf16_string_segment,
-			          utf16_string_segment_length,
-			          &safe_directory_entry,
-			          error );
-		}
-		if( result == -1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve directory entry by UTF-16 name.",
-			 function );
+			if( libfsntfs_directory_entries_tree_initialize(
+			     &directory_entries_tree,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
+				 "%s: unable to create directory entries tree.",
+				 function );
 
-			goto on_error;
-		}
-		else if( result == 0 )
-		{
-			break;
-		}
-		if( libfsntfs_directory_entry_get_mft_entry_index(
-		     safe_directory_entry,
-		     &mft_entry_index,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve MFT entry index.",
-			 function );
+				goto on_error;
+			}
+			if( libfsntfs_directory_entries_tree_read_from_i30_index(
+			     directory_entries_tree,
+			     internal_volume->io_handle,
+			     internal_volume->file_io_handle,
+			     *mft_entry,
+			     0,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory entries tree from MFT entry: %" PRIu64 ".",
+				 function,
+				 mft_entry_index );
 
-			goto on_error;
-		}
-		if( libfsntfs_file_system_get_mft_entry_by_index(
-		     internal_volume->file_system,
-		     internal_volume->file_io_handle,
-		     mft_entry_index,
-		     mft_entry,
-		     error ) != 1 )
-		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve MFT entry: %" PRIu64 ".",
-			 function,
-			 mft_entry_index );
+				goto on_error;
+			}
+			utf16_string_segment        = &( utf16_string[ utf16_string_index ] );
+			utf16_string_segment_length = utf16_string_index;
 
-			goto on_error;
+			while( utf16_string_index < utf16_string_length )
+			{
+				if( libuna_unicode_character_copy_from_ucs2(
+				     &unicode_character,
+				     utf16_string,
+				     utf16_string_length,
+				     &utf16_string_index,
+				     error ) != 1 )
+				{
+					libcerror_error_set(
+					 error,
+					 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+					 LIBCERROR_RUNTIME_ERROR_COPY_FAILED,
+					 "%s: unable to copy UTF-16 string to Unicode character.",
+					 function );
+
+					goto on_error;
+				}
+				if( ( unicode_character == (libuna_unicode_character_t) LIBFSNTFS_SEPARATOR )
+				 || ( unicode_character == 0 ) )
+				{
+					utf16_string_segment_length += 1;
+
+					break;
+				}
+			}
+			utf16_string_segment_length = utf16_string_index - utf16_string_segment_length;
+
+			if( utf16_string_segment_length == 0 )
+			{
+				result = 0;
+			}
+			else
+			{
+				if( safe_directory_entry != NULL )
+				{
+					if( libfsntfs_directory_entry_free(
+					     &safe_directory_entry,
+					     error ) != 1 )
+					{
+						libcerror_error_set(
+						 error,
+						 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+						 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+						 "%s: unable to free directory entry.",
+						 function );
+
+						goto on_error;
+					}
+				}
+				result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
+				          directory_entries_tree,
+				          internal_volume->file_io_handle,
+				          utf16_string_segment,
+				          utf16_string_segment_length,
+				          &safe_directory_entry,
+				          error );
+			}
+			if( result == -1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve directory entry by UTF-16 name.",
+				 function );
+
+				goto on_error;
+			}
+			else if( result == 0 )
+			{
+				break;
+			}
+			if( libfsntfs_directory_entry_get_mft_entry_index(
+			     safe_directory_entry,
+			     &mft_entry_index,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve MFT entry index.",
+				 function );
+
+				goto on_error;
+			}
+			if( libfsntfs_file_system_get_mft_entry_by_index(
+			     internal_volume->file_system,
+			     internal_volume->file_io_handle,
+			     mft_entry_index,
+			     mft_entry,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
+				 "%s: unable to retrieve MFT entry: %" PRIu64 ".",
+				 function,
+				 mft_entry_index );
+
+				goto on_error;
+			}
 		}
 	}
 	if( result != 0 )

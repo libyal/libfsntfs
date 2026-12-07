@@ -81,7 +81,8 @@ PyMethodDef pyfsntfs_file_entry_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the file entry data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyfsntfs_file_entry_read_buffer,
@@ -925,8 +926,8 @@ PyObject *pyfsntfs_file_entry_read_buffer(
 			PyErr_Clear();
 
 			result = PyObject_IsInstance(
-				  integer_object,
-				  (PyObject *) &PyInt_Type );
+			          integer_object,
+			          (PyObject *) &PyInt_Type );
 
 			if( result == -1 )
 			{
@@ -965,9 +966,9 @@ PyObject *pyfsntfs_file_entry_read_buffer(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_file_entry_get_size(
-			  pyfsntfs_file_entry->file_entry,
-			  &read_size,
-			  &error );
+		          pyfsntfs_file_entry->file_entry,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1164,7 +1165,7 @@ PyObject *pyfsntfs_file_entry_read_buffer_at_offset(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if integer object is of type long.",
 		 function );
 
@@ -1182,7 +1183,7 @@ PyObject *pyfsntfs_file_entry_read_buffer_at_offset(
 		if( result == -1 )
 		{
 			pyfsntfs_error_fetch_and_raise(
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to determine if integer object is of type int.",
 			 function );
 
@@ -1214,9 +1215,9 @@ PyObject *pyfsntfs_file_entry_read_buffer_at_offset(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_file_entry_get_size(
-			  pyfsntfs_file_entry->file_entry,
-			  &read_size,
-			  &error );
+		          pyfsntfs_file_entry->file_entry,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1674,7 +1675,7 @@ PyObject *pyfsntfs_file_entry_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfsntfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );
@@ -2214,8 +2215,6 @@ PyObject *pyfsntfs_file_entry_get_parent_file_reference_by_attribute_index(
 	uint64_t file_reference     = 0;
 	int attribute_index         = 0;
 	int result                  = 0;
-
-	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
 
 	if( pyfsntfs_file_entry == NULL )
 	{
@@ -2798,7 +2797,7 @@ PyObject *pyfsntfs_file_entry_get_file_attribute_flags(
 {
 	libcerror_error_t *error      = NULL;
 	PyObject *integer_object      = NULL;
-	static char *function         = "pyfsntfs_file_entry_get_file_entry_flags";
+	static char *function         = "pyfsntfs_file_entry_get_file_attribute_flags";
 	uint32_t file_attribute_flags = 0;
 	int result                    = 0;
 
@@ -3381,7 +3380,7 @@ PyObject *pyfsntfs_file_entry_get_i30_file_attribute_flags(
 {
 	libcerror_error_t *error      = NULL;
 	PyObject *integer_object      = NULL;
-	static char *function         = "pyfsntfs_file_entry_get_i30_file_entry_flags";
+	static char *function         = "pyfsntfs_file_entry_get_i30_file_attribute_flags";
 	uint32_t file_attribute_flags = 0;
 	int result                    = 0;
 
@@ -3503,10 +3502,10 @@ PyObject *pyfsntfs_file_entry_get_name(
 	/* Using RFC 2279 UTF-8 to support unpaired UTF-16 surrogates
 	 */
 	result = libfsntfs_file_entry_get_utf8_name(
-		  pyfsntfs_file_entry->file_entry,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pyfsntfs_file_entry->file_entry,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -3525,8 +3524,8 @@ PyObject *pyfsntfs_file_entry_get_name(
 	}
 #if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
 	string_object = pyfsntfs_string_new_from_utf8_rfc2279(
-			 utf8_string,
-			 utf8_string_size );
+	                 utf8_string,
+	                 utf8_string_size );
 #else
 	/* Pass the string length to PyUnicode_DecodeUTF8
 	 * otherwise it makes the end of string character is part
@@ -3640,8 +3639,6 @@ PyObject *pyfsntfs_file_entry_get_name_by_attribute_index(
 	int attribute_index         = 0;
 	int result                  = 0;
 
-	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
-
 	if( pyfsntfs_file_entry == NULL )
 	{
 		PyErr_Format(
@@ -3707,11 +3704,11 @@ PyObject *pyfsntfs_file_entry_get_name_by_attribute_index(
 	/* Using RFC 2279 UTF-8 to support unpaired UTF-16 surrogates
 	 */
 	result = libfsntfs_file_entry_get_utf8_name_by_attribute_index(
-		  pyfsntfs_file_entry->file_entry,
+	          pyfsntfs_file_entry->file_entry,
 	          attribute_index,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -3730,8 +3727,8 @@ PyObject *pyfsntfs_file_entry_get_name_by_attribute_index(
 	}
 #if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
 	string_object = pyfsntfs_string_new_from_utf8_rfc2279(
-			 utf8_string,
-			 utf8_string_size );
+	                 utf8_string,
+	                 utf8_string_size );
 #else
 	/* Pass the string length to PyUnicode_DecodeUTF8
 	 * otherwise it makes the end of string character is part
@@ -3781,8 +3778,6 @@ PyObject *pyfsntfs_file_entry_get_path_hint(
 	size_t path_size            = 0;
 	int attribute_index         = 0;
 	int result                  = 0;
-
-	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
 
 	if( pyfsntfs_file_entry == NULL )
 	{
@@ -3847,11 +3842,11 @@ PyObject *pyfsntfs_file_entry_get_path_hint(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_file_entry_get_utf8_path_hint(
-		  pyfsntfs_file_entry->file_entry,
+	          pyfsntfs_file_entry->file_entry,
 	          attribute_index,
-		  path,
-		  path_size,
-		  &error );
+	          path,
+	          path_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -3873,9 +3868,9 @@ PyObject *pyfsntfs_file_entry_get_path_hint(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) path,
-			 (Py_ssize_t) path_size - 1,
-			 NULL );
+	                 (char *) path,
+	                 (Py_ssize_t) path_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 path );
@@ -3961,10 +3956,10 @@ PyObject *pyfsntfs_file_entry_get_symbolic_link_target(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_file_entry_get_utf8_symbolic_link_target(
-		  pyfsntfs_file_entry->file_entry,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_file_entry->file_entry,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -3986,9 +3981,9 @@ PyObject *pyfsntfs_file_entry_get_symbolic_link_target(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -4017,6 +4012,8 @@ PyObject *pyfsntfs_file_entry_get_security_descriptor_data(
 	char *security_desciptor_data       = NULL;
 	size_t security_desciptor_data_size = 0;
 	int result                          = 0;
+
+	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
 
 	if( pyfsntfs_file_entry == NULL )
 	{
@@ -4636,10 +4633,10 @@ PyObject *pyfsntfs_file_entry_has_alternate_data_stream_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name(
-	           pyfsntfs_file_entry->file_entry,
-	           (uint8_t *) data_stream_name,
-	           data_stream_name_length,
-	           &error );
+	          pyfsntfs_file_entry->file_entry,
+	          (uint8_t *) data_stream_name,
+	          data_stream_name_length,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -4712,11 +4709,11 @@ PyObject *pyfsntfs_file_entry_get_alternate_data_stream_by_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name(
-	           pyfsntfs_file_entry->file_entry,
-	           (uint8_t *) data_stream_name,
-	           data_stream_name_length,
-	           &data_stream,
-	           &error );
+	          pyfsntfs_file_entry->file_entry,
+	          (uint8_t *) data_stream_name,
+	          data_stream_name_length,
+	          &data_stream,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 

@@ -184,7 +184,7 @@ PyObject *pyfsntfs_check_volume_signature(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -287,7 +287,7 @@ PyObject *pyfsntfs_check_volume_signature(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -554,21 +554,29 @@ on_error:
 PyModuleDef pyfsntfs_module_definition = {
 	PyModuleDef_HEAD_INIT,
 
-	/* m_name */
+	/* m_name
+	 */
 	"pyfsntfs",
-	/* m_doc */
+	/* m_doc
+	 */
 	"Python libfsntfs module (pyfsntfs).",
-	/* m_size */
+	/* m_size
+	 */
 	-1,
-	/* m_methods */
+	/* m_methods
+	 */
 	pyfsntfs_module_methods,
-	/* m_reload */
+	/* m_reload
+	 */
 	NULL,
-	/* m_traverse */
+	/* m_traverse
+	 */
 	NULL,
-	/* m_clear */
+	/* m_clear
+	 */
 	NULL,
-	/* m_free */
+	/* m_free
+	 */
 	NULL,
 };
 

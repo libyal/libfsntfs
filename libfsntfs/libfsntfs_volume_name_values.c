@@ -92,7 +92,12 @@ int libfsntfs_volume_name_values_initialize(
 		 "%s: unable to clear volume name values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *volume_name_values );
+
+		*volume_name_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

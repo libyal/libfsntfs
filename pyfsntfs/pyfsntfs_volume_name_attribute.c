@@ -227,10 +227,10 @@ PyObject *pyfsntfs_volume_name_attribute_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_volume_name_attribute_get_utf8_name(
-		  pyfsntfs_attribute->attribute,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_attribute->attribute,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -252,9 +252,9 @@ PyObject *pyfsntfs_volume_name_attribute_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );

@@ -609,7 +609,7 @@ int libfsntfs_directory_entry_get_size(
      uint64_t *size,
      libcerror_error_t **error )
 {
-	static char *function = "libfsntfs_directory_entry_get_entry_size";
+	static char *function = "libfsntfs_directory_entry_get_size";
 
 	if( directory_entry == NULL )
 	{
@@ -647,7 +647,7 @@ int libfsntfs_directory_entry_get_file_attribute_flags(
      uint32_t *file_attribute_flags,
      libcerror_error_t **error )
 {
-	static char *function = "libfsntfs_directory_entry_get_entry_file_attribute_flags";
+	static char *function = "libfsntfs_directory_entry_get_file_attribute_flags";
 
 	if( directory_entry == NULL )
 	{

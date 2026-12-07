@@ -391,13 +391,13 @@ int libfsntfs_mft_read_list_data_mft_entries(
 			goto on_error;
 		}
 		result = libcdata_btree_insert_value(
-			  mft->attribute_list_tree,
-			  &value_index,
-			  (intptr_t *) attribute_list,
-			  (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_mft_attribute_list_compare_by_base_record_file_reference,
-			  &upper_node,
-			  (intptr_t **) &existing_attribute_list,
-			  error );
+		          mft->attribute_list_tree,
+		          &value_index,
+		          (intptr_t *) attribute_list,
+		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_mft_attribute_list_compare_by_base_record_file_reference,
+		          &upper_node,
+		          (intptr_t **) &existing_attribute_list,
+		          error );
 
 		if( result == -1 )
 		{

@@ -339,7 +339,8 @@ int libfsntfs_index_entry_read_file_io_handle(
 
 		goto on_error;
 	}
-/* TODO check bounds of index_values_offset */
+	/* TODO check bounds of index_values_offset
+	 */
 	index_values_offset = (size_t) index_entry->node->header->index_values_offset + sizeof( fsntfs_index_entry_header_t );
 
 	if( fixup_values_offset > index_values_offset )
@@ -437,7 +438,8 @@ int libfsntfs_index_entry_read_file_io_handle(
 
 		goto on_error;
 	}
-/* TODO refactor */
+/* TODO refactor
+ */
 #if defined( HAVE_DEBUG_OUTPUT )
 	index_node_size = (size_t) index_entry->node->header->size - sizeof( fsntfs_index_node_header_t );
 #endif

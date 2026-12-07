@@ -91,7 +91,12 @@ int libfsntfs_index_entry_header_initialize(
 		 "%s: unable to clear index entry header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *index_entry_header );
+
+		*index_entry_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -348,7 +348,8 @@ int main( int argc, char * const argv[] )
 			 fsntfsinfo_info_handle->volume_offset );
 		}
 	}
-/* TODO check for BDE */
+	/* TODO check for BDE
+	 */
 	if( info_handle_open_input(
 	     fsntfsinfo_info_handle,
 	     source,
@@ -408,7 +409,7 @@ int main( int argc, char * const argv[] )
 				goto on_error;
 			}
 			string_length = system_string_length(
-					 option_mft_entry_index );
+			                 option_mft_entry_index );
 
 			if( ( string_length == 3 )
 			 && ( system_string_compare(

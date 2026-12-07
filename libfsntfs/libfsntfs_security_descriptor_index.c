@@ -35,10 +35,10 @@
 #include "libfsntfs_libcnotify.h"
 #include "libfsntfs_mft_attribute.h"
 #include "libfsntfs_mft_entry.h"
+#include "libfsntfs_sds_index_value.h"
 #include "libfsntfs_security_descriptor_index.h"
 #include "libfsntfs_security_descriptor_index_value.h"
 #include "libfsntfs_security_descriptor_values.h"
-#include "libfsntfs_sds_index_value.h"
 #include "libfsntfs_types.h"
 
 #include "fsntfs_secure.h"
@@ -122,7 +122,8 @@ int libfsntfs_security_descriptor_index_initialize(
 
 		return( -1 );
 	}
-/* TODO move out of index ? */
+	/* TODO move out of index ?
+	 */
 	if( libfsntfs_data_stream_initialize(
 	     &( ( *security_descriptor_index )->data_stream ),
 	     io_handle,
@@ -601,13 +602,13 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 	}
 	if( compare_result == LIBCDATA_COMPARE_EQUAL )
 	{
-		if( security_descriptor_index_value->data_size < (size64_t) ( sizeof( fsntfs_secure_index_value_t ) + 20 ) )
+		if( security_descriptor_index_value->data_size < (uint32_t) ( sizeof( fsntfs_secure_index_value_t ) + 20 ) )
 		{
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unsupported security descriptor stream ($SDS) data size: %" PRIu64 "\n",
+			 "%s: unsupported security descriptor stream ($SDS) data size: %" PRIu32 ".",
 			 function,
 			 security_descriptor_index_value->data_size );
 
@@ -620,7 +621,7 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 		              (off64_t) security_descriptor_index_value->data_offset,
 		              error );
 
-		if( read_count < 0 )
+		if( read_count != (ssize_t) sizeof( fsntfs_secure_index_value_t ) )
 		{
 			libcerror_error_set(
 			 error,
@@ -660,8 +661,21 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 
 			goto on_error;
 		}
-/* TODO check index values against secure_index_value */
+		/* TODO check index values against secure_index_value
+		 */
+		if( libfsntfs_sds_index_value_free(
+		     &sds_index_value,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free $SDS index value.",
+			 function );
 
+			goto on_error;
+		}
 		if( libfsntfs_security_descriptor_values_initialize(
 		     &safe_security_descriptor_values,
 		     error ) != 1 )
@@ -685,8 +699,7 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
 			 "%s: invalid security descriptor values data value out of bounds.",
-			 function,
-			 index_value_entry );
+			 function );
 
 			goto on_error;
 		}
@@ -726,7 +739,7 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 		              safe_security_descriptor_values->data_size,
 		              error );
 
-		if( read_count < 0 )
+		if( read_count != (ssize_t) safe_security_descriptor_values->data_size )
 		{
 			libcerror_error_set(
 			 error,
@@ -753,13 +766,26 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 
 			goto on_error;
 		}
+		if( libfsntfs_security_descriptor_index_value_free(
+		     &security_descriptor_index_value,
+		     error ) != 1 )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
+			 "%s: unable to free security descriptor index value.",
+			 function );
+
+			goto on_error;
+		}
 		*security_descriptor_values = safe_security_descriptor_values;
 
 		result = 1;
 	}
 	else if( ( index_value->flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
 	{
-		index_entry_offset = (off64_t) ( index_value->sub_node_vcn * security_descriptor_index->sii_index->io_handle->cluster_block_size );
+		index_entry_offset = (off64_t) index_value->sub_node_vcn * (off64_t) security_descriptor_index->sii_index->io_handle->cluster_block_size;
 
 		if( libfsntfs_index_get_sub_node(
 		     security_descriptor_index->sii_index,
@@ -784,7 +810,7 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 		result = libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 		          security_descriptor_index,
 		          file_io_handle,
-		          security_descriptor_index->sii_index->root_node,
+		          sub_node,
 		          security_descriptor_identifier,
 		          security_descriptor_values,
 		          recursion_depth + 1,
@@ -811,6 +837,12 @@ on_error:
 	{
 		libfsntfs_security_descriptor_values_free(
 		 &safe_security_descriptor_values,
+		 NULL );
+	}
+	if( sds_index_value != NULL )
+	{
+		libfsntfs_sds_index_value_free(
+		 &sds_index_value,
 		 NULL );
 	}
 	if( security_descriptor_index_value != NULL )
@@ -843,6 +875,17 @@ int libfsntfs_security_descriptor_index_get_entry_by_identifier(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid security descriptor index.",
+		 function );
+
+		return( -1 );
+	}
+	if( security_descriptor_index->sii_index == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
+		 "%s: invalid security descriptor index - missing $SII index.",
 		 function );
 
 		return( -1 );

@@ -663,6 +663,7 @@ int libfsntfs_file_system_read_mft(
 							 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 							 LIBCERROR_RUNTIME_ERROR_VALUE_MISSING,
 							 "%s: missing data run: %d.",
+							 function,
 							 data_run_index );
 
 							goto on_error;
@@ -1832,7 +1833,7 @@ int libfsntfs_file_system_get_path_hint(
 				safe_path_hint->path_size      = parent_path_size + name_size;
 
 				safe_path_hint->path = (uint8_t *) memory_allocate(
-								    sizeof( uint8_t ) * safe_path_hint->path_size );
+				                                    sizeof( uint8_t ) * safe_path_hint->path_size );
 
 				if( safe_path_hint->path == NULL )
 				{
@@ -1887,13 +1888,13 @@ int libfsntfs_file_system_get_path_hint(
 					safe_path_hint->path[ 0 ] = '\\';
 				}
 				result = libcdata_btree_insert_value(
-					  file_system->path_hints_tree,
-					  &value_index,
-					  (intptr_t *) safe_path_hint,
-					  (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_path_hint_compare_by_file_reference,
-					  &upper_node,
-					  (intptr_t **) &existing_path_hint,
-					  error );
+				          file_system->path_hints_tree,
+				          &value_index,
+				          (intptr_t *) safe_path_hint,
+				          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_path_hint_compare_by_file_reference,
+				          &upper_node,
+				          (intptr_t **) &existing_path_hint,
+				          error );
 
 				if( result == -1 )
 				{

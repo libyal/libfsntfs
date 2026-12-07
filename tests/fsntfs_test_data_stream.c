@@ -3674,8 +3674,8 @@ on_error:
 	if( data_stream != NULL )
 	{
 		libfsntfs_data_stream_free(
-	         &data_stream,
-	         &error );
+		 &data_stream,
+		 &error );
 	}
 	if( file_io_handle != NULL )
 	{
@@ -3686,8 +3686,8 @@ on_error:
 	if( mft_attribute != NULL )
 	{
 		libfsntfs_mft_attribute_free(
-	         &mft_attribute,
-	         &error );
+		 &mft_attribute,
+		 &error );
 	}
 	if( io_handle != NULL )
 	{

@@ -614,7 +614,8 @@ PyObject *pyfsntfs_volume_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyfsntfs_error_raise(
@@ -1194,10 +1195,10 @@ PyObject *pyfsntfs_volume_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_volume_get_utf8_name(
-		  pyfsntfs_volume->volume,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_volume->volume,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1219,9 +1220,9 @@ PyObject *pyfsntfs_volume_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -1554,7 +1555,7 @@ PyObject *pyfsntfs_volume_get_file_entry_by_path(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -1571,7 +1572,7 @@ PyObject *pyfsntfs_volume_get_file_entry_by_path(
 		{
 			pyfsntfs_error_raise(
 			 error,
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to copy string object to UTF-8 string.",
 			 function );
 
@@ -1606,7 +1607,7 @@ PyObject *pyfsntfs_volume_get_file_entry_by_path(
 #endif
 		path_length = narrow_string_length(
 		               narrow_string );
-#endif
+#endif /* PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3 */
 	}
 	else if( result == 0 )
 	{
@@ -1614,17 +1615,17 @@ PyObject *pyfsntfs_volume_get_file_entry_by_path(
 
 #if PY_MAJOR_VERSION >= 3
 		result = PyObject_IsInstance(
-			  string_object,
-			  (PyObject *) &PyBytes_Type );
+		          string_object,
+		          (PyObject *) &PyBytes_Type );
 #else
 		result = PyObject_IsInstance(
-			  string_object,
-			  (PyObject *) &PyString_Type );
+		          string_object,
+		          (PyObject *) &PyString_Type );
 #endif
 		if( result == -1 )
 		{
 			pyfsntfs_error_fetch_and_raise(
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to determine if string object is of type string.",
 			 function );
 
@@ -1654,11 +1655,11 @@ PyObject *pyfsntfs_volume_get_file_entry_by_path(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_volume_get_file_entry_by_utf8_path(
-	           pyfsntfs_volume->volume,
-	           (uint8_t *) narrow_string,
-	           path_length,
-	           &file_entry,
-	           &error );
+	          pyfsntfs_volume->volume,
+	          (uint8_t *) narrow_string,
+	          path_length,
+	          &file_entry,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 

@@ -34,8 +34,8 @@
 #include "fsntfs_test_unused.h"
 
 #include "../libfsntfs/libfsntfs_io_handle.h"
-#include "../libfsntfs/libfsntfs_mft_attribute.h"
 #include "../libfsntfs/libfsntfs_logged_utility_stream_values.h"
+#include "../libfsntfs/libfsntfs_mft_attribute.h"
 
 /* TODO replace by non TxF data logged utility stream
  */
@@ -701,6 +701,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

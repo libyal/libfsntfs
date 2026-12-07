@@ -476,9 +476,9 @@ on_error:
 int fsntfs_test_security_descriptor_index_value_read_data(
      void )
 {
-	libcerror_error_t *error                                         = NULL;
+	libcerror_error_t *error                                                     = NULL;
 	libfsntfs_security_descriptor_index_value_t *security_descriptor_index_value = NULL;
-	int result                                                       = 0;
+	int result                                                                   = 0;
 
 	/* Initialize test
 	 */
@@ -670,6 +670,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

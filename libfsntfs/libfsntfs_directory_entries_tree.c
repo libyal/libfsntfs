@@ -98,7 +98,12 @@ int libfsntfs_directory_entries_tree_initialize(
 		 "%s: unable to clear directory entries tree.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *directory_entries_tree );
+
+		*directory_entries_tree = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -1468,7 +1473,8 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 			}
 			else if( result != 0 )
 			{
-/* TODO add debug compare of long and short names */
+				/* TODO add debug compare of long and short names
+				 */
 				if( existing_directory_entry == NULL )
 				{
 					libcerror_error_set(
@@ -1939,7 +1945,8 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 			}
 			else if( result != 0 )
 			{
-/* TODO add debug compare of long and short names */
+				/* TODO add debug compare of long and short names
+				 */
 				if( existing_directory_entry == NULL )
 				{
 					libcerror_error_set(
@@ -2451,7 +2458,8 @@ int libfsntfs_directory_entries_tree_read_element_data(
 		}
 		else if( result != 0 )
 		{
-/* TODO add debug compare of long and short names */
+			/* TODO add debug compare of long and short names
+			 */
 			if( existing_directory_entry == NULL )
 			{
 				libcerror_error_set(

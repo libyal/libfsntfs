@@ -297,9 +297,11 @@ int main(
 	 "libfsntfs_compression_unit_descriptor_free",
 	 fsntfs_test_compression_unit_descriptor_free );
 
-	/* TODO: add tests for libfsntfs_compression_unit_descriptor_append_data_segment */
+	/* TODO: add tests for libfsntfs_compression_unit_descriptor_append_data_segment
+	 */
 
-	/* TODO: add tests for libfsntfs_compression_unit_descriptor_print */
+	/* TODO: add tests for libfsntfs_compression_unit_descriptor_print
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -310,6 +312,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

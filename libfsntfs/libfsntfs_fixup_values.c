@@ -159,7 +159,8 @@ int libfsntfs_fixup_values_apply(
 					 value_16bit );
 				}
 #endif
-/* TODO handle error */
+/* TODO handle error
+ */
 			}
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )

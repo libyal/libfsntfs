@@ -1298,7 +1298,8 @@ int libfsntfs_attribute_get_data_vcn_range(
 			result = -1;
 		}
 	}
-/* TODO add support for attribute list entry ? */
+/* TODO add support for attribute list entry ?
+ */
 
 #if defined( HAVE_LIBFSNTFS_MULTI_THREAD_SUPPORT )
 	if( libcthreads_read_write_lock_release_for_read(

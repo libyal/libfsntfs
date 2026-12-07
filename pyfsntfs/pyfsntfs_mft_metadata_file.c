@@ -395,7 +395,7 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type Unicode.",
 		 function );
 
@@ -418,7 +418,7 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 
 		result = libfsntfs_mft_metadata_file_open_wide(
 		          pyfsntfs_mft_metadata_file->mft_metadata_file,
-	                  filename_wide,
+		          filename_wide,
 		          LIBFSNTFS_OPEN_READ,
 		          &error );
 
@@ -443,16 +443,16 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 		}
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   utf8_string_object );
+		                   utf8_string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_mft_metadata_file_open(
 		          pyfsntfs_mft_metadata_file->mft_metadata_file,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBFSNTFS_OPEN_READ,
 		          &error );
 
@@ -460,7 +460,8 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyfsntfs_error_raise(
@@ -483,17 +484,17 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 
 #if PY_MAJOR_VERSION >= 3
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyBytes_Type );
+	          string_object,
+	          (PyObject *) &PyBytes_Type );
 #else
 	result = PyObject_IsInstance(
-		  string_object,
-		  (PyObject *) &PyString_Type );
+	          string_object,
+	          (PyObject *) &PyString_Type );
 #endif
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if string object is of type string.",
 		 function );
 
@@ -505,16 +506,16 @@ PyObject *pyfsntfs_mft_metadata_file_open(
 
 #if PY_MAJOR_VERSION >= 3
 		filename_narrow = PyBytes_AsString(
-				   string_object );
+		                   string_object );
 #else
 		filename_narrow = PyString_AsString(
-				   string_object );
+		                   string_object );
 #endif
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_mft_metadata_file_open(
 		          pyfsntfs_mft_metadata_file->mft_metadata_file,
-	                  filename_narrow,
+		          filename_narrow,
 		          LIBFSNTFS_OPEN_READ,
 		          &error );
 
@@ -788,10 +789,10 @@ PyObject *pyfsntfs_mft_metadata_file_get_volume_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_mft_metadata_file_get_utf8_volume_name(
-		  pyfsntfs_mft_metadata_file->mft_metadata_file,
-		  volume_name,
-		  volume_name_size,
-		  &error );
+	          pyfsntfs_mft_metadata_file->mft_metadata_file,
+	          volume_name,
+	          volume_name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -813,9 +814,9 @@ PyObject *pyfsntfs_mft_metadata_file_get_volume_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) volume_name,
-			 (Py_ssize_t) volume_name_size - 1,
-			 NULL );
+	                 (char *) volume_name,
+	                 (Py_ssize_t) volume_name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 volume_name );

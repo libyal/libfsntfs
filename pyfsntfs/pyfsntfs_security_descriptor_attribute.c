@@ -170,6 +170,8 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 	size_t security_desciptor_data_size = 0;
 	int result                          = 0;
 
+	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
+
 	if( pyfsntfs_attribute == NULL )
 	{
 		PyErr_Format(

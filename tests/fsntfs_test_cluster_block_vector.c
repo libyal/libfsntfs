@@ -1031,7 +1031,8 @@ int fsntfs_test_cluster_block_vector_initialize(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test with LIBFSNTFS_ATTRIBUTE_FLAG_COMPRESSION_MASK set */
+/* TODO test with LIBFSNTFS_ATTRIBUTE_FLAG_COMPRESSION_MASK set
+ */
 
 #if defined( HAVE_FSNTFS_TEST_MEMORY )
 
@@ -1447,7 +1448,8 @@ int fsntfs_test_cluster_block_vector_read_element_data(
 	libcerror_error_free(
 	 &error );
 
-/* TODO implement read from file IO handle failing */
+/* TODO implement read from file IO handle failing
+ */
 
 #if defined( HAVE_FSNTFS_TEST_MEMORY )
 
@@ -1688,6 +1690,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

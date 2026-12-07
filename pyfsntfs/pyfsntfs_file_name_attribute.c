@@ -916,7 +916,7 @@ PyObject *pyfsntfs_file_name_attribute_get_name(
 	PyObject *string_object  = NULL;
 	libcerror_error_t *error = NULL;
 	uint8_t *utf8_string     = NULL;
-	static char *function    = "pyfsntfs_file_utf8_stringute_get_name";
+	static char *function    = "pyfsntfs_file_name_attribute_get_name";
 	size_t utf8_string_size  = 0;
 	int result               = 0;
 
@@ -978,10 +978,10 @@ PyObject *pyfsntfs_file_name_attribute_get_name(
 	/* Using RFC 2279 UTF-8 to support unpaired UTF-16 surrogates
 	 */
 	result = libfsntfs_file_name_attribute_get_utf8_name(
-		  pyfsntfs_attribute->attribute,
-		  utf8_string,
-		  utf8_string_size,
-		  &error );
+	          pyfsntfs_attribute->attribute,
+	          utf8_string,
+	          utf8_string_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1000,8 +1000,8 @@ PyObject *pyfsntfs_file_name_attribute_get_name(
 	}
 #if PY_MAJOR_VERSION >= 3 && PY_MINOR_VERSION >= 3
 	string_object = pyfsntfs_string_new_from_utf8_rfc2279(
-			 utf8_string,
-			 utf8_string_size );
+	                 utf8_string,
+	                 utf8_string_size );
 #else
 	/* Pass the string length to PyUnicode_DecodeUTF8
 	 * otherwise it makes the end of string character is part

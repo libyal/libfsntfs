@@ -1742,9 +1742,11 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_mft_entry_read_attributes */
+/* TODO: add tests for libfsntfs_mft_entry_read_attributes
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_read_attributes_from_attribute_list */
+/* TODO: add tests for libfsntfs_mft_entry_read_attributes_from_attribute_list
+ */
 
 /* Tests the libfsntfs_mft_entry_is_empty function
  * Returns 1 if successful or 0 if not
@@ -2410,19 +2412,26 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf8_name */
+/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf8_name
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf16_name */
+/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf16_name
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_set_attribute_helper_values */
+/* TODO: add tests for libfsntfs_mft_entry_set_attribute_helper_values
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_set_data_attribute_helper_values */
+/* TODO: add tests for libfsntfs_mft_entry_set_data_attribute_helper_values
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_get_data_attribute_by_utf8_name */
+/* TODO: add tests for libfsntfs_mft_entry_get_data_attribute_by_utf8_name
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_has_directory_entries_index */
+/* TODO: add tests for libfsntfs_mft_entry_has_directory_entries_index
+ */
 
-/* TODO: add tests for libfsntfs_mft_entry_read_element_data */
+/* TODO: add tests for libfsntfs_mft_entry_read_element_data
+ */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -2487,9 +2496,11 @@ int main(
 	 "libfsntfs_mft_entry_read_attributes_data",
 	 fsntfs_test_mft_entry_read_attributes_data );
 
-	/* TODO: add tests for libfsntfs_mft_entry_read_attributes */
+	/* TODO: add tests for libfsntfs_mft_entry_read_attributes
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_read_attributes_from_attribute_list */
+	/* TODO: add tests for libfsntfs_mft_entry_read_attributes_from_attribute_list
+	 */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -2619,19 +2630,26 @@ int main(
 	 fsntfs_test_mft_entry_get_alternate_data_attribute_by_index,
 	 mft_entry );
 
-	/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf8_name */
+	/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf8_name
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf16_name */
+	/* TODO: add tests for libfsntfs_mft_entry_get_alternate_data_attribute_by_utf16_name
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_set_attribute_helper_values */
+	/* TODO: add tests for libfsntfs_mft_entry_set_attribute_helper_values
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_set_data_attribute_helper_values */
+	/* TODO: add tests for libfsntfs_mft_entry_set_data_attribute_helper_values
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_get_data_attribute_by_utf8_name */
+	/* TODO: add tests for libfsntfs_mft_entry_get_data_attribute_by_utf8_name
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_has_directory_entries_index */
+	/* TODO: add tests for libfsntfs_mft_entry_has_directory_entries_index
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_entry_read_element_data */
+	/* TODO: add tests for libfsntfs_mft_entry_read_element_data
+	 */
 
 	/* Clean up
 	 */

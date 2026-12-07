@@ -43,6 +43,7 @@ check_SCRIPTS = \
 
 check_PROGRAMS = \
 	fsntfs_test_attribute \
+	fsntfs_test_attribute_list_attribute \
 	fsntfs_test_attribute_list_entry \
 	fsntfs_test_bitmap_values \
 	fsntfs_test_buffer_data_handle \
@@ -87,15 +88,18 @@ check_PROGRAMS = \
 	fsntfs_test_mft_metadata_file \
 	fsntfs_test_name \
 	fsntfs_test_notify \
+	fsntfs_test_object_identifier_attribute \
 	fsntfs_test_object_identifier_values \
 	fsntfs_test_path_hint \
 	fsntfs_test_profiler \
 	fsntfs_test_reparse_point_attribute \
 	fsntfs_test_reparse_point_values \
 	fsntfs_test_sds_index_value \
+	fsntfs_test_security_descriptor_attribute \
 	fsntfs_test_security_descriptor_index \
 	fsntfs_test_security_descriptor_index_value \
 	fsntfs_test_security_descriptor_values \
+	fsntfs_test_standard_information_attribute \
 	fsntfs_test_standard_information_values \
 	fsntfs_test_support \
 	fsntfs_test_tools_bodyfile \
@@ -128,6 +132,18 @@ fsntfs_test_attribute_LDADD = \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@
+
+fsntfs_test_attribute_list_attribute_SOURCES = \
+	fsntfs_test_attribute_list_attribute.c \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_unused.h
+
+fsntfs_test_attribute_list_attribute_LDADD = \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
 
 fsntfs_test_attribute_list_entry_SOURCES = \
 	fsntfs_test_attribute_list_entry.c \
@@ -823,6 +839,18 @@ fsntfs_test_notify_LDADD = \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@
 
+fsntfs_test_object_identifier_attribute_SOURCES = \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_object_identifier_attribute.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_object_identifier_attribute_LDADD = \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
 fsntfs_test_object_identifier_values_SOURCES = \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libfsntfs.h \
@@ -836,6 +864,7 @@ fsntfs_test_object_identifier_values_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsntfs_test_path_hint_SOURCES = \
+	fsntfs_test_libcdata.h \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libfsntfs.h \
 	fsntfs_test_macros.h \
@@ -895,6 +924,18 @@ fsntfs_test_sds_index_value_LDADD = \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@
 
+fsntfs_test_security_descriptor_attribute_SOURCES = \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_security_descriptor_attribute.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_security_descriptor_attribute_LDADD = \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
 fsntfs_test_security_descriptor_index_SOURCES = \
 	fsntfs_test_libbfio.h \
 	fsntfs_test_libcerror.h \
@@ -905,6 +946,14 @@ fsntfs_test_security_descriptor_index_SOURCES = \
 	fsntfs_test_unused.h
 
 fsntfs_test_security_descriptor_index_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -940,6 +989,18 @@ fsntfs_test_security_descriptor_values_LDADD = \
 	@LIBCNOTIFY_LIBADD@ \
 	@LIBCLOCALE_LIBADD@ \
 	@LIBCDATA_LIBADD@ \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
+fsntfs_test_standard_information_attribute_SOURCES = \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_standard_information_attribute.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_standard_information_attribute_LDADD = \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@
 
@@ -1095,6 +1156,7 @@ fsntfs_test_txf_data_values_LDADD = \
 
 fsntfs_test_usn_change_journal_SOURCES = \
 	fsntfs_test_extern.h \
+	fsntfs_test_libbfio.h \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libfsntfs.h \
 	fsntfs_test_macros.h \
@@ -1104,6 +1166,14 @@ fsntfs_test_usn_change_journal_SOURCES = \
 	fsntfs_test_usn_change_journal.c
 
 fsntfs_test_usn_change_journal_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
 	../libfsntfs/libfsntfs.la \
 	@LIBCERROR_LIBADD@ \
 	@PTHREAD_LIBADD@

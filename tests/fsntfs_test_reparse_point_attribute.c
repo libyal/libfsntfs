@@ -1140,14 +1140,14 @@ on_error:
 	if( attribute != NULL )
 	{
 		libfsntfs_internal_attribute_free(
-	         (libfsntfs_internal_attribute_t **) &attribute,
-	         &error );
+		 (libfsntfs_internal_attribute_t **) &attribute,
+		 &error );
 	}
 	if( mft_attribute != NULL )
 	{
 		libfsntfs_mft_attribute_free(
-	         &mft_attribute,
-	         &error );
+		 &mft_attribute,
+		 &error );
 	}
 	if( io_handle != NULL )
 	{

@@ -572,7 +572,6 @@ ssize_t libfsntfs_compressed_data_handle_read_segment_data(
 	off64_t uncompressed_block_offset = 0;
 	uint64_t compressed_block_index   = 0;
 
-	LIBFSNTFS_UNREFERENCED_PARAMETER( file_io_handle )
 	LIBFSNTFS_UNREFERENCED_PARAMETER( segment_file_index )
 	LIBFSNTFS_UNREFERENCED_PARAMETER( segment_flags )
 	LIBFSNTFS_UNREFERENCED_PARAMETER( read_flags )

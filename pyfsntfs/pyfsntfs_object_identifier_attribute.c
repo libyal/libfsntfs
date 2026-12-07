@@ -32,9 +32,9 @@
 #include "pyfsntfs_integer.h"
 #include "pyfsntfs_libcerror.h"
 #include "pyfsntfs_libfsntfs.h"
+#include "pyfsntfs_object_identifier_attribute.h"
 #include "pyfsntfs_python.h"
 #include "pyfsntfs_unused.h"
-#include "pyfsntfs_object_identifier_attribute.h"
 
 PyMethodDef pyfsntfs_object_identifier_attribute_object_methods[] = {
 
@@ -246,8 +246,8 @@ PyObject *pyfsntfs_object_identifier_attribute_get_droid_file_identifier(
 		return( NULL );
 	}
 	string_object = pyfsntfs_string_new_from_guid(
-			 guid_data,
-			 16 );
+	                 guid_data,
+	                 16 );
 
 	return( string_object );
 }
@@ -308,8 +308,8 @@ PyObject *pyfsntfs_object_identifier_attribute_get_birth_droid_volume_identifier
 		return( Py_None );
 	}
 	string_object = pyfsntfs_string_new_from_guid(
-			 guid_data,
-			 16 );
+	                 guid_data,
+	                 16 );
 
 	return( string_object );
 }
@@ -370,8 +370,8 @@ PyObject *pyfsntfs_object_identifier_attribute_get_birth_droid_file_identifier(
 		return( Py_None );
 	}
 	string_object = pyfsntfs_string_new_from_guid(
-			 guid_data,
-			 16 );
+	                 guid_data,
+	                 16 );
 
 	return( string_object );
 }
@@ -432,8 +432,8 @@ PyObject *pyfsntfs_object_identifier_attribute_get_birth_droid_domain_identifier
 		return( Py_None );
 	}
 	string_object = pyfsntfs_string_new_from_guid(
-			 guid_data,
-			 16 );
+	                 guid_data,
+	                 16 );
 
 	return( string_object );
 }

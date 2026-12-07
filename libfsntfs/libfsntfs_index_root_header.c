@@ -89,7 +89,12 @@ int libfsntfs_index_root_header_initialize(
 		 "%s: unable to clear index root header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *index_root_header );
+
+		*index_root_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

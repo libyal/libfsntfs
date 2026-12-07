@@ -310,7 +310,8 @@ int fsntfs_test_directory_entries_tree_insert_index_value(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -421,7 +422,8 @@ int fsntfs_test_directory_entries_tree_read_from_index_node(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
+/* TODO implement
+ */
 
 	/* Test error cases
 	 */
@@ -571,8 +573,10 @@ int fsntfs_test_directory_entries_tree_read_from_i30_index(
 
 	/* Test regular cases
 	 */
-/* TODO implement */
-/* TODO implement test with LIBFSNTFS_FILE_ENTRY_FLAGS_MFT_ONLY */
+/* TODO implement
+ */
+/* TODO implement test with LIBFSNTFS_FILE_ENTRY_FLAGS_MFT_ONLY
+ */
 
 	/* Test error cases
 	 */
@@ -1620,7 +1624,8 @@ int main(
 	 fsntfs_test_directory_entries_tree_get_entry_by_utf16_name,
 	 directory_entries_tree );
 
-	/* TODO add tests for libfsntfs_directory_entries_tree_read_element_data */
+	/* TODO add tests for libfsntfs_directory_entries_tree_read_element_data
+	 */
 
 	/* Clean up
 	 */

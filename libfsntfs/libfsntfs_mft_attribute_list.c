@@ -616,7 +616,7 @@ int libfsntfs_mft_attribute_list_get_entry_by_index(
      libfsntfs_mft_attribute_list_entry_t **mft_attribute_list_entry,
      libcerror_error_t **error )
 {
-	static char *function = "libfsntfs_mft_entry_get_attribute_by_index";
+	static char *function = "libfsntfs_mft_attribute_list_get_entry_by_index";
 
 	if( attribute_list == NULL )
 	{

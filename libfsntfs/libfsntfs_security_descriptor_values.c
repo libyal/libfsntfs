@@ -92,7 +92,12 @@ int libfsntfs_security_descriptor_values_initialize(
 		 "%s: unable to clear security descriptor values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *security_descriptor_values );
+
+		*security_descriptor_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

@@ -77,7 +77,7 @@ int libfsntfs_error_sprint(
  */
 int libfsntfs_error_backtrace_fprint(
      libfsntfs_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

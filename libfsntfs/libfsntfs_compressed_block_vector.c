@@ -25,9 +25,9 @@
 
 #include "libfsntfs_compressed_block.h"
 #include "libfsntfs_compressed_block_vector.h"
+#include "libfsntfs_compression.h"
 #include "libfsntfs_compression_unit_data_handle.h"
 #include "libfsntfs_compression_unit_descriptor.h"
-#include "libfsntfs_compression.h"
 #include "libfsntfs_definitions.h"
 #include "libfsntfs_io_handle.h"
 #include "libfsntfs_libcerror.h"

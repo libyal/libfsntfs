@@ -98,7 +98,12 @@ int libfsntfs_file_name_values_initialize(
 		 "%s: unable to clear file name values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *file_name_values );
+
+		*file_name_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -648,7 +653,8 @@ int libfsntfs_file_name_values_read_data(
 
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-/* TODO debug print alignment padding */
+/* TODO debug print alignment padding
+ */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )

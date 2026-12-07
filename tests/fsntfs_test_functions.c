@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -668,5 +670,1154 @@ int fsntfs_test_close_file_io_handle(
 		result = -1;
 	}
 	return( result );
+}
+
+/* Helper to write an ASCII string as UTF-16LE into a buffer
+ */
+static void fsntfs_test_write_utf16le(
+             uint8_t *buffer,
+             const char *ascii_string,
+             size_t length )
+{
+	size_t character_index = 0;
+
+	for( character_index = 0;
+	     character_index < length;
+	     character_index++ )
+	{
+		buffer[ character_index * 2 ]     = (uint8_t) ascii_string[ character_index ];
+		buffer[ character_index * 2 + 1 ] = 0;
+	}
+}
+
+/* Helper to write a resident attribute into an MFT entry buffer
+ * Returns the aligned attribute size
+ */
+static size_t fsntfs_test_write_resident_attribute(
+               uint8_t *buffer,
+               uint32_t attribute_type,
+               uint16_t attribute_id,
+               const char *name_ascii,
+               size_t name_length,
+               const uint8_t *value_data,
+               size_t value_data_size )
+{
+	size_t attribute_size = 0;
+	size_t data_offset    = 0;
+
+	data_offset    = ( 24 + ( name_length * 2 ) + 7 ) & ~( (size_t) 7 );
+	attribute_size = ( data_offset + value_data_size + 7 ) & ~( (size_t) 7 );
+
+	if( memory_set(
+	     buffer,
+	     0,
+	     attribute_size ) == NULL )
+	{
+		return( 0 );
+	}
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 0 ] ),
+	 attribute_type );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 4 ] ),
+	 (uint32_t) attribute_size );
+	buffer[ 8 ] = 0;
+	buffer[ 9 ] = (uint8_t) name_length;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 10 ] ),
+	 24 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 14 ] ),
+	 attribute_id );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 16 ] ),
+	 (uint32_t) value_data_size );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 20 ] ),
+	 (uint16_t) data_offset );
+
+	if( name_length > 0 )
+	{
+		fsntfs_test_write_utf16le(
+		 &( buffer[ 24 ] ),
+		 name_ascii,
+		 name_length );
+	}
+	if( ( value_data != NULL )
+	 && ( value_data_size > 0 ) )
+	{
+		if( memory_copy(
+		     &( buffer[ data_offset ] ),
+		     value_data,
+		     value_data_size ) == NULL )
+		{
+			return( 0 );
+		}
+	}
+	return( attribute_size );
+}
+
+/* Helper to write a non-resident attribute with a single contiguous cluster run
+ * Returns the aligned attribute size
+ */
+static size_t fsntfs_test_write_non_resident_attribute(
+               uint8_t *buffer,
+               uint32_t attribute_type,
+               uint16_t attribute_id,
+               const char *name_ascii,
+               size_t name_length,
+               uint8_t cluster_count,
+               uint8_t start_lcn,
+               uint64_t data_size )
+{
+	size_t attribute_size   = 0;
+	size_t data_runs_offset = 0;
+	uint64_t allocated_size = (uint64_t) cluster_count * 4096;
+
+	data_runs_offset = 64 + ( name_length * 2 );
+	attribute_size   = ( data_runs_offset + 8 + 7 ) & ~( (size_t) 7 );
+
+	if( memory_set(
+	     buffer,
+	     0,
+	     attribute_size ) == NULL )
+	{
+		return( 0 );
+	}
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 0 ] ),
+	 attribute_type );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 4 ] ),
+	 (uint32_t) attribute_size );
+	buffer[ 8 ] = 1;
+	buffer[ 9 ] = (uint8_t) name_length;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 10 ] ),
+	 64 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 14 ] ),
+	 attribute_id );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 16 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 24 ] ),
+	 (uint64_t) ( cluster_count - 1 ) );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 32 ] ),
+	 (uint16_t) data_runs_offset );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 40 ] ),
+	 allocated_size );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 48 ] ),
+	 data_size );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 56 ] ),
+	 data_size );
+
+	if( name_length > 0 )
+	{
+		fsntfs_test_write_utf16le(
+		 &( buffer[ 64 ] ),
+		 name_ascii,
+		 name_length );
+	}
+	buffer[ data_runs_offset + 0 ] = 0x11;
+	buffer[ data_runs_offset + 1 ] = cluster_count;
+	buffer[ data_runs_offset + 2 ] = start_lcn;
+	buffer[ data_runs_offset + 3 ] = 0x00;
+
+	return( attribute_size );
+}
+
+/* Helper to write a $FILE_NAME value payload
+ * Returns the payload size
+ */
+static size_t fsntfs_test_write_file_name_value(
+               uint8_t *buffer,
+               uint64_t parent_file_reference,
+               uint64_t file_size,
+               uint32_t file_attribute_flags,
+               const char *name_ascii,
+               size_t name_length )
+{
+	size_t value_size = 66 + ( name_length * 2 );
+
+	if( memory_set(
+	     buffer,
+	     0,
+	     value_size ) == NULL )
+	{
+		return( 0 );
+	}
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 0 ] ),
+	 parent_file_reference );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 8 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 16 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 24 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 32 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 40 ] ),
+	 file_size );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 48 ] ),
+	 file_size );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 56 ] ),
+	 file_attribute_flags );
+	buffer[ 64 ] = (uint8_t) name_length;
+	buffer[ 65 ] = 0x03;
+
+	fsntfs_test_write_utf16le(
+	 &( buffer[ 66 ] ),
+	 name_ascii,
+	 name_length );
+
+	return( value_size );
+}
+
+/* Helper to write an $I30 index value entry
+ * Returns the aligned entry size
+ */
+static size_t fsntfs_test_write_i30_index_value(
+               uint8_t *buffer,
+               uint64_t file_reference,
+               uint64_t parent_file_reference,
+               uint64_t file_size,
+               uint32_t file_attribute_flags,
+               const char *name_ascii,
+               size_t name_length )
+{
+	size_t entry_size = 0;
+	size_t key_size   = 0;
+
+	key_size   = 66 + ( name_length * 2 );
+	entry_size = ( 16 + key_size + 7 ) & ~( (size_t) 7 );
+
+	if( memory_set(
+	     buffer,
+	     0,
+	     entry_size ) == NULL )
+	{
+		return( 0 );
+	}
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 0 ] ),
+	 file_reference );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 8 ] ),
+	 (uint16_t) entry_size );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 10 ] ),
+	 (uint16_t) key_size );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 12 ] ),
+	 0 );
+
+	fsntfs_test_write_file_name_value(
+	 &( buffer[ 16 ] ),
+	 parent_file_reference,
+	 file_size,
+	 file_attribute_flags,
+	 name_ascii,
+	 name_length );
+
+	return( entry_size );
+}
+
+/* Helper to finalize an MFT entry (write end marker, used size, and USA fixups)
+ */
+static void fsntfs_test_finalize_mft_entry(
+             uint8_t *entry_data,
+             uint32_t mft_entry_index,
+             uint16_t flags,
+             size_t attr_offset )
+{
+	if( memory_copy(
+	     entry_data,
+	     "FILE",
+	     4 ) == NULL )
+	{
+		return;
+	}
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 4 ] ),
+	 48 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 6 ] ),
+	 3 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 16 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 18 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 20 ] ),
+	 56 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 22 ] ),
+	 flags );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 28 ] ),
+	 1024 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 44 ] ),
+	 mft_entry_index );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 0xffffffffUL );
+	attr_offset += 8;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 24 ] ),
+	 (uint32_t) attr_offset );
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 48 ] ),
+	 0x0001 );
+	entry_data[ 50 ] = entry_data[ 510 ];
+	entry_data[ 51 ] = entry_data[ 511 ];
+	entry_data[ 52 ] = entry_data[ 1022 ];
+	entry_data[ 53 ] = entry_data[ 1023 ];
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 510 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 1022 ] ),
+	 0x0001 );
+}
+
+/* Builds a minimal 32 KiB synthetic NTFS volume in memory for testing
+ * Returns 1 if successful or -1 on error
+ */
+int fsntfs_test_build_synthetic_ntfs_volume(
+     uint8_t *volume_data,
+     size_t volume_data_size )
+{
+	uint8_t file_name_buf[ 128 ];
+	uint8_t index_root_buf[ 512 ];
+	uint8_t reparse_buf[ 128 ];
+	uint8_t std_info_buf[ 72 ];
+	uint8_t valid_sd[ 100 ]      = {
+		0x01, 0x00, 0x04, 0x80, 0x48, 0x00, 0x00, 0x00, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0x14, 0x00, 0x00, 0x00, 0x02, 0x00, 0x34, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00,
+		0x89, 0x00, 0x12, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x12, 0x00, 0x00, 0x00,
+		0x00, 0x00, 0x18, 0x00, 0x89, 0x00, 0x12, 0x00, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05,
+		0x20, 0x00, 0x00, 0x00, 0x20, 0x02, 0x00, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05,
+		0x12, 0x00, 0x00, 0x00, 0x01, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x20, 0x00, 0x00, 0x00,
+		0x20, 0x02, 0x00, 0x00 };
+	uint8_t vol_info_value[ 12 ] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x01, 0x01, 0x00 };
+	uint8_t vol_name_value[ 14 ];
+
+	uint8_t *entry_data    = NULL;
+	size_t attr_offset     = 0;
+	size_t fn_size         = 0;
+	size_t root_val_offset = 0;
+
+	if( ( volume_data == NULL )
+	 || ( volume_data_size < 32768 ) )
+	{
+		return( -1 );
+	}
+	if( memory_set(
+	     volume_data,
+	     0,
+	     volume_data_size ) == NULL )
+	{
+		return( -1 );
+	}
+
+	/* Cluster 0 (offset 0x0000): NTFS boot sector
+	 */
+	volume_data[ 0 ] = 0xeb;
+	volume_data[ 1 ] = 0x52;
+	volume_data[ 2 ] = 0x90;
+	if( memory_copy(
+	     &( volume_data[ 3 ] ),
+	     "NTFS    ",
+	     8 ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint16_little_endian(
+	 &( volume_data[ 11 ] ),
+	 512 );
+	volume_data[ 13 ] = 8;
+	volume_data[ 21 ] = 0xf8;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ 40 ] ),
+	 (uint64_t) 64 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ 48 ] ),
+	 (uint64_t) 1 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ 56 ] ),
+	 (uint64_t) 1 );
+	volume_data[ 64 ] = 0xf6;
+	volume_data[ 68 ] = 0x01;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ 72 ] ),
+	 (uint64_t) 0x1122334455667788ULL );
+	volume_data[ 510 ] = 0x55;
+	volume_data[ 511 ] = 0xaa;
+
+	/* Standard information template (72 bytes, security_descriptor_identifier = 256)
+	 */
+	if( memory_set(
+	     std_info_buf,
+	     0,
+	     72 ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint64_little_endian(
+	 &( std_info_buf[ 0 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( std_info_buf[ 8 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( std_info_buf[ 16 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( std_info_buf[ 24 ] ),
+	 (uint64_t) 0x01d08edc0cbccaadULL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( std_info_buf[ 32 ] ),
+	 0x00000020UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( std_info_buf[ 52 ] ),
+	 256 );
+
+	/* MFT Entry 0: $MFT (clusters 1..3 = 12288 bytes = 12 entries)
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 0 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           12288,
+	           0x06,
+	           "$MFT",
+	           4 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	attr_offset += fsntfs_test_write_non_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                2,
+	                NULL,
+	                0,
+	                3,
+	                1,
+	                12288 );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 0,
+	 0x0001,
+	 attr_offset );
+
+	/* MFT Entry 3: $Volume
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 3 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           0,
+	           0x06,
+	           "$Volume",
+	           7 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	fsntfs_test_write_utf16le(
+	 vol_name_value,
+	 "TestVol",
+	 7 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x60,
+	                2,
+	                NULL,
+	                0,
+	                vol_name_value,
+	                14 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x70,
+	                3,
+	                NULL,
+	                0,
+	                vol_info_value,
+	                12 );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 3,
+	 0x0001,
+	 attr_offset );
+
+	/* MFT Entry 5: . (root directory) with $I30 entries: "$Extend" (7), "sub" (10), "test.txt" (11)
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 5 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           0,
+	           0x10000010UL,
+	           ".",
+	           1 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+
+	if( memory_set(
+	     index_root_buf,
+	     0,
+	     sizeof( index_root_buf ) ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 0 ] ),
+	 0x30 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 4 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 8 ] ),
+	 4096 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 12 ] ),
+	 1 );
+	root_val_offset = 32;
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 7,
+	                    ( (uint64_t) 1 << 48 ) | 5,
+	                    0,
+	                    0x10000010UL,
+	                    "$Extend",
+	                    7 );
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 0,
+	                    ( (uint64_t) 1 << 48 ) | 5,
+	                    12288,
+	                    0x00000006UL,
+	                    "$MFT",
+	                    4 );
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    ( (uint64_t) 1 << 48 ) | 5,
+	                    0,
+	                    0x10000010UL,
+	                    "sub",
+	                    3 );
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 11,
+	                    ( (uint64_t) 1 << 48 ) | 5,
+	                    11,
+	                    0x00000020UL,
+	                    "test.txt",
+	                    8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ root_val_offset + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ root_val_offset + 12 ] ),
+	 2 );
+	root_val_offset += 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 16 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 20 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 24 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 28 ] ),
+	 0 );
+
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x90,
+	                2,
+	                "$I30",
+	                4,
+	                index_root_buf,
+	                root_val_offset );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 5,
+	 0x0003,
+	 attr_offset );
+
+	/* MFT Entry 6: $Bitmap with non-resident $DATA at cluster 6
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 6 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           4096,
+	           0x06,
+	           "$Bitmap",
+	           7 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	attr_offset += fsntfs_test_write_non_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                2,
+	                NULL,
+	                0,
+	                1,
+	                6,
+	                4096 );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 6,
+	 0x0001,
+	 attr_offset );
+
+	/* Cluster 6 (offset 24576): $Bitmap cluster data (mixed allocated and unallocated bits)
+	 */
+	volume_data[ 24576 ] = 0x7f;
+	volume_data[ 24577 ] = 0xaa;
+
+	/* MFT Entry 7: $Extend with $I30 entry "$UsnJrnl" (8)
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 7 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           0,
+	           0x10000010UL,
+	           "$Extend",
+	           7 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+
+	if( memory_set(
+	     index_root_buf,
+	     0,
+	     sizeof( index_root_buf ) ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 0 ] ),
+	 0x30 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 4 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 8 ] ),
+	 4096 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 12 ] ),
+	 1 );
+	root_val_offset = 32;
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 8,
+	                    ( (uint64_t) 1 << 48 ) | 7,
+	                    4096,
+	                    0x06,
+	                    "$UsnJrnl",
+	                    8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ root_val_offset + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ root_val_offset + 12 ] ),
+	 2 );
+	root_val_offset += 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 16 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 20 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 24 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x90,
+	                2,
+	                "$I30",
+	                4,
+	                index_root_buf,
+	                root_val_offset );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 7,
+	 0x0003,
+	 attr_offset );
+
+	/* MFT Entry 8: $UsnJrnl with non-resident $J $DATA pointing to cluster 5
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 8 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 7,
+	           4096,
+	           0x06,
+	           "$UsnJrnl",
+	           8 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	attr_offset += fsntfs_test_write_non_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                2,
+	                "$J",
+	                2,
+	                1,
+	                5,
+	                4096 );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 8,
+	 0x0001,
+	 attr_offset );
+
+	/* Cluster 5 (offset 20480): $J USN record (64 bytes)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( volume_data[ 20480 ] ),
+	 64 );
+	volume_data[ 20484 ] = 0x02;
+
+	/* MFT Entry 9: $Secure with $SII $INDEX_ROOT (id 256 -> offset 0, size 120) and $SDS $DATA at cluster 4
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 9 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           0,
+	           0x06,
+	           "$Secure",
+	           7 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	attr_offset += fsntfs_test_write_non_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                2,
+	                "$SDS",
+	                4,
+	                1,
+	                4,
+	                4096 );
+
+	if( memory_set(
+	     index_root_buf,
+	     0,
+	     sizeof( index_root_buf ) ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 0 ] ),
+	 0 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 4 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 8 ] ),
+	 4096 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 12 ] ),
+	 1 );
+	/* $SII entry for id 256 (40 bytes) + IS_LAST (16 bytes)
+	 */
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ 32 + 8 ] ),
+	 40 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ 32 + 10 ] ),
+	 4 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 32 + 16 ] ),
+	 256 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 32 + 20 ] ),
+	 0x11223344UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 32 + 24 ] ),
+	 256 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( index_root_buf[ 32 + 28 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 32 + 36 ] ),
+	 120 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ 32 + 40 + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 32 + 40 + 12 ] ),
+	 2 );
+	root_val_offset = 32 + 40 + 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 16 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 20 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 24 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x90,
+	                3,
+	                "$SII",
+	                4,
+	                index_root_buf,
+	                root_val_offset );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 9,
+	 0x0001,
+	 attr_offset );
+
+	/* Cluster 4 (offset 16384): $SDS stream with id 256 security descriptor
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( volume_data[ 16384 ] ),
+	 0x11223344UL );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( volume_data[ 16388 ] ),
+	 256 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( volume_data[ 16392 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( volume_data[ 16400 ] ),
+	 120 );
+	if( memory_copy(
+	     &( volume_data[ 16404 ] ),
+	     valid_sd,
+	     100 ) == NULL )
+	{
+		return( -1 );
+	}
+
+	/* MFT Entry 10: sub directory with $I30 entry "child.txt" (11)
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 10 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           0,
+	           0x10000010UL,
+	           "sub",
+	           3 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+
+	if( memory_set(
+	     index_root_buf,
+	     0,
+	     sizeof( index_root_buf ) ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 0 ] ),
+	 0x30 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 4 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 8 ] ),
+	 4096 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 12 ] ),
+	 1 );
+	root_val_offset = 32;
+	root_val_offset += fsntfs_test_write_i30_index_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 11,
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    11,
+	                    0x00000020UL,
+	                    "child.txt",
+	                    9 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ root_val_offset + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ root_val_offset + 12 ] ),
+	 2 );
+	root_val_offset += 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 16 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 20 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 24 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x90,
+	                2,
+	                "$I30",
+	                4,
+	                index_root_buf,
+	                root_val_offset );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 10,
+	 0x0003,
+	 attr_offset );
+
+	/* MFT Entry 11: test.txt with $STD_INFO, $FILE_NAME, $DATA, ADS "ads", and $REPARSE_POINT
+	 */
+	entry_data  = &( volume_data[ 4096 + ( 11 * 1024 ) ] );
+	attr_offset = 56;
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x10,
+	                0,
+	                NULL,
+	                0,
+	                std_info_buf,
+	                72 );
+	fn_size = fsntfs_test_write_file_name_value(
+	           file_name_buf,
+	           ( (uint64_t) 1 << 48 ) | 5,
+	           11,
+	           0x00000420UL,
+	           "test.txt",
+	           8 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x30,
+	                1,
+	                NULL,
+	                0,
+	                file_name_buf,
+	                fn_size );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                2,
+	                NULL,
+	                0,
+	                (const uint8_t *) "Hello NTFS!",
+	                11 );
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0x80,
+	                3,
+	                "ads",
+	                3,
+	                (const uint8_t *) "ADS!",
+	                4 );
+
+	/* Symbolic link reparse point: substitute "\??\C:\target.txt" (17 chars = 34 bytes), print "C:\target.txt" (13 chars = 26 bytes)
+	 */
+	if( memory_set(
+	     reparse_buf,
+	     0,
+	     sizeof( reparse_buf ) ) == NULL )
+	{
+		return( -1 );
+	}
+	byte_stream_copy_from_uint32_little_endian(
+	 &( reparse_buf[ 0 ] ),
+	 0xa000000cUL );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( reparse_buf[ 4 ] ),
+	 12 + 34 + 26 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( reparse_buf[ 8 ] ),
+	 0 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( reparse_buf[ 10 ] ),
+	 34 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( reparse_buf[ 12 ] ),
+	 34 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( reparse_buf[ 14 ] ),
+	 26 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( reparse_buf[ 16 ] ),
+	 0 );
+	fsntfs_test_write_utf16le(
+	 &( reparse_buf[ 20 ] ),
+	 "\\??\\C:\\target.txt",
+	 17 );
+	fsntfs_test_write_utf16le(
+	 &( reparse_buf[ 20 + 34 ] ),
+	 "C:\\target.txt",
+	 13 );
+
+	attr_offset += fsntfs_test_write_resident_attribute(
+	                &( entry_data[ attr_offset ] ),
+	                0xc0,
+	                4,
+	                NULL,
+	                0,
+	                reparse_buf,
+	                20 + 34 + 26 );
+	fsntfs_test_finalize_mft_entry(
+	 entry_data,
+	 11,
+	 0x0001,
+	 attr_offset );
+
+	return( 1 );
 }
 

@@ -92,7 +92,12 @@ int libfsntfs_mft_attribute_list_entry_initialize(
 		 "%s: unable to clear attribute list entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *attribute_list_entry );
+
+		*attribute_list_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -412,7 +417,7 @@ int libfsntfs_mft_attribute_list_entry_read_data(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )

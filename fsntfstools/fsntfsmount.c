@@ -160,7 +160,7 @@ int main( int argc, char * const argv[] )
 #elif defined( HAVE_LIBDOKAN )
 	DOKAN_OPERATIONS fsntfsmount_dokan_operations;
 	DOKAN_OPTIONS fsntfsmount_dokan_options;
-#endif
+#endif /* defined( HAVE_LIBFUSE ) || defined( HAVE_LIBFUSE3 ) || defined( HAVE_LIBOSXFUSE ) */
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
 	_setmode( _fileno( stdout ), _O_BINARY );
@@ -348,7 +348,8 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		fsntfsmount_fuse_arguments.argc = 0;
 		fsntfsmount_fuse_arguments.argv = NULL;
 #endif

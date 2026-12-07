@@ -194,7 +194,7 @@ int libfsntfs_attribute_list_entry_get_attribute_type(
      libcerror_error_t **error )
 {
 	libfsntfs_internal_attribute_list_entry_t *internal_attribute_list_entry = NULL;
-	static char *function                                                    = "libfsntfs_attribute_list_entry_get_type";
+	static char *function                                                    = "libfsntfs_attribute_list_entry_get_attribute_type";
 	int result                                                               = 1;
 
 	if( attribute_list_entry == NULL )
@@ -266,7 +266,7 @@ int libfsntfs_attribute_list_entry_get_file_reference(
      libcerror_error_t **error )
 {
 	libfsntfs_internal_attribute_list_entry_t *internal_attribute_list_entry = NULL;
-	static char *function                                                    = "libfsntfs_attribute_list_entry_get_type";
+	static char *function                                                    = "libfsntfs_attribute_list_entry_get_file_reference";
 	int result                                                               = 1;
 
 	if( attribute_list_entry == NULL )

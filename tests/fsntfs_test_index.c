@@ -462,19 +462,26 @@ int main(
 	 "libfsntfs_index_free",
 	 fsntfs_test_index_free );
 
-	/* TODO: add tests for libfsntfs_index_read */
+	/* TODO: add tests for libfsntfs_index_read
+	 */
 
-	/* TODO: add tests for libfsntfs_index_read_root */
+	/* TODO: add tests for libfsntfs_index_read_root
+	 */
 
-	/* TODO: add tests for libfsntfs_index_read_bitmap */
+	/* TODO: add tests for libfsntfs_index_read_bitmap
+	 */
 
-	/* TODO: add tests for libfsntfs_index_get_index_entry_size */
+	/* TODO: add tests for libfsntfs_index_get_index_entry_size
+	 */
 
-	/* TODO: add tests for libfsntfs_index_get_attribute_type */
+	/* TODO: add tests for libfsntfs_index_get_attribute_type
+	 */
 
-	/* TODO: add tests for libfsntfs_index_get_collation_type */
+	/* TODO: add tests for libfsntfs_index_get_collation_type
+	 */
 
-	/* TODO: add tests for libfsntfs_index_get_sub_node */
+	/* TODO: add tests for libfsntfs_index_get_sub_node
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -485,6 +492,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

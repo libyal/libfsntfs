@@ -369,7 +369,8 @@ int libfsntfs_name_compare_short(
 		}
 		else if( short_name_character != name_character )
 		{
-/* TODO handle hex notation */
+			/* TODO handle hex notation
+			 */
 			break;
 		}
 		last_match_name_index       = name_index;
@@ -402,7 +403,7 @@ int libfsntfs_name_compare_short(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: invalid short name - missing tilde character\n",
+		 "%s: invalid short name - missing tilde character.",
 		 function );
 
 		return( -1 );

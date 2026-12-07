@@ -1970,11 +1970,14 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_internal_file_entry_get_reparse_point_attribute */
+/* TODO: add tests for libfsntfs_internal_file_entry_get_reparse_point_attribute
+ */
 
-/* TODO: add tests for libfsntfs_internal_file_entry_get_security_descriptor_attribute */
+/* TODO: add tests for libfsntfs_internal_file_entry_get_security_descriptor_attribute
+ */
 
-/* TODO: add tests for libfsntfs_internal_file_entry_get_standard_information_attribute */
+/* TODO: add tests for libfsntfs_internal_file_entry_get_standard_information_attribute
+ */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -4038,7 +4041,8 @@ int fsntfs_test_file_entry_get_name_attribute_index(
 	libcerror_error_free(
 	 &error );
 
-/* TODO implement RW lock support */
+/* TODO implement RW lock support
+ */
 
 #if defined( HAVE_FSNTFS_TEST_RWLOCK_HOOK ) && defined( TODO )
 
@@ -5682,7 +5686,8 @@ int fsntfs_test_file_entry_get_security_descriptor_size(
 	 &error );
 */
 
-/* TODO implement RW lock support */
+/* TODO implement RW lock support
+ */
 
 #if defined( HAVE_FSNTFS_TEST_RWLOCK_HOOK ) && defined( TODO )
 
@@ -5857,7 +5862,8 @@ int fsntfs_test_file_entry_get_security_descriptor(
 	 &error );
 */
 
-/* TODO implement RW lock support */
+/* TODO implement RW lock support
+ */
 
 #if defined( HAVE_FSNTFS_TEST_RWLOCK_HOOK ) && defined( TODO )
 
@@ -6663,15 +6669,20 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_index */
+/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_index
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name */
+/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf16_name */
+/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf16_name
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name */
+/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf16_name */
+/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf16_name
+ */
 
 /* Tests the libfsntfs_file_entry_get_number_of_sub_file_entries function
  * Returns 1 if successful or 0 if not
@@ -6809,11 +6820,14 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_index */
+/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_index
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf8_name */
+/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf8_name
+ */
 
-/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf16_name */
+/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf16_name
+ */
 
 /* Tests the libfsntfs_data_stream_read_buffer function
  * Returns 1 if successful or 0 if not
@@ -8543,7 +8557,7 @@ int main(
 	          file_io_handle,
 	          file_system,
 	          LIBFSNTFS_MFT_ENTRY_INDEX_MFT,
-		  directory_entry,
+	          directory_entry,
 	          0,
 	          &error );
 
@@ -8572,13 +8586,17 @@ int main(
 	 fsntfs_test_file_entry_is_allocated,
 	 file_entry );
 
-	/* TODO: add tests for libfsntfs_internal_file_entry_get_attribute_by_index */
+	/* TODO: add tests for libfsntfs_internal_file_entry_get_attribute_by_index
+	 */
 
-	/* TODO: add tests for libfsntfs_internal_file_entry_get_reparse_point_attribute */
+	/* TODO: add tests for libfsntfs_internal_file_entry_get_reparse_point_attribute
+	 */
 
-	/* TODO: add tests for libfsntfs_internal_file_entry_get_security_descriptor_attribute */
+	/* TODO: add tests for libfsntfs_internal_file_entry_get_security_descriptor_attribute
+	 */
 
-	/* TODO: add tests for libfsntfs_internal_file_entry_get_standard_information_attribute */
+	/* TODO: add tests for libfsntfs_internal_file_entry_get_standard_information_attribute
+	 */
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
 	 "libfsntfs_file_entry_file_reference",
@@ -8730,26 +8748,34 @@ int main(
 	 fsntfs_test_file_entry_get_number_of_alternate_data_streams,
 	 file_entry );
 
-	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_index */
+	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_index
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name */
+	/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf16_name */
+	/* TODO: add tests for libfsntfs_file_entry_has_alternate_data_stream_by_utf16_name
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name */
+	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf16_name */
+	/* TODO: add tests for libfsntfs_file_entry_get_alternate_data_stream_by_utf16_name
+	 */
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
 	 "libfsntfs_file_entry_get_number_of_sub_file_entries",
 	 fsntfs_test_file_entry_get_number_of_sub_file_entries,
 	 file_entry );
 
-	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_index */
+	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_index
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf8_name */
+	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf8_name
+	 */
 
-	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf16_name */
+	/* TODO: add tests for libfsntfs_file_entry_get_sub_file_entry_by_utf16_name
+	 */
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
 	 "libfsntfs_file_entry_read_buffer",
@@ -8868,8 +8894,8 @@ on_error:
 	if( file_entry != NULL )
 	{
 		libfsntfs_file_entry_free(
-	         &file_entry,
-	         &error );
+		 &file_entry,
+		 &error );
 	}
 	if( directory_entry != NULL )
 	{
@@ -8880,8 +8906,8 @@ on_error:
 	if( file_system != NULL )
 	{
 		libfsntfs_file_system_free(
-	         &file_system,
-	         &error );
+		 &file_system,
+		 &error );
 	}
 	if( file_io_handle != NULL )
 	{

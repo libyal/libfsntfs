@@ -66,7 +66,8 @@ PyMethodDef pyfsntfs_data_stream_object_methods[] = {
 	  "\n"
 	  "Returns the current offset within the data stream data." },
 
-	/* Some Pythonesque aliases */
+	/* Some Pythonesque aliases
+	 */
 
 	{ "read",
 	  (PyCFunction) pyfsntfs_data_stream_read_buffer,
@@ -448,8 +449,8 @@ PyObject *pyfsntfs_data_stream_read_buffer(
 		PyErr_Clear();
 
 		result = PyObject_IsInstance(
-			  integer_object,
-			  (PyObject *) &PyLong_Type );
+		          integer_object,
+		          (PyObject *) &PyLong_Type );
 
 		if( result == -1 )
 		{
@@ -466,8 +467,8 @@ PyObject *pyfsntfs_data_stream_read_buffer(
 			PyErr_Clear();
 
 			result = PyObject_IsInstance(
-				  integer_object,
-				  (PyObject *) &PyInt_Type );
+			          integer_object,
+			          (PyObject *) &PyInt_Type );
 
 			if( result == -1 )
 			{
@@ -506,9 +507,9 @@ PyObject *pyfsntfs_data_stream_read_buffer(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_data_stream_get_size(
-			  pyfsntfs_data_stream->data_stream,
-			  &read_size,
-			  &error );
+		          pyfsntfs_data_stream->data_stream,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -675,7 +676,7 @@ PyObject *pyfsntfs_data_stream_read_buffer_at_offset(
 	if( result == -1 )
 	{
 		pyfsntfs_error_fetch_and_raise(
-	         PyExc_RuntimeError,
+		 PyExc_RuntimeError,
 		 "%s: unable to determine if integer object is of type long.",
 		 function );
 
@@ -693,7 +694,7 @@ PyObject *pyfsntfs_data_stream_read_buffer_at_offset(
 		if( result == -1 )
 		{
 			pyfsntfs_error_fetch_and_raise(
-		         PyExc_RuntimeError,
+			 PyExc_RuntimeError,
 			 "%s: unable to determine if integer object is of type int.",
 			 function );
 
@@ -725,9 +726,9 @@ PyObject *pyfsntfs_data_stream_read_buffer_at_offset(
 		Py_BEGIN_ALLOW_THREADS
 
 		result = libfsntfs_data_stream_get_size(
-			  pyfsntfs_data_stream->data_stream,
-			  &read_size,
-			  &error );
+		          pyfsntfs_data_stream->data_stream,
+		          &read_size,
+		          &error );
 
 		Py_END_ALLOW_THREADS
 
@@ -1086,10 +1087,10 @@ PyObject *pyfsntfs_data_stream_get_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_data_stream_get_utf8_name(
-		  pyfsntfs_data_stream->data_stream,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_data_stream->data_stream,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -1111,9 +1112,9 @@ PyObject *pyfsntfs_data_stream_get_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -1237,7 +1238,7 @@ PyObject *pyfsntfs_data_stream_get_extent_by_index(
 		goto on_error;
 	}
 	tuple_object = PyTuple_New(
-                        3 );
+	                3 );
 
 	integer_object = pyfsntfs_integer_signed_new_from_64bit(
 	                  (int64_t) extent_offset );

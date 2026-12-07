@@ -71,9 +71,9 @@ uint8_t fsntfs_test_mft_attribute_list_data1[ 368 ] = {
 int fsntfs_test_mft_attribute_list_read_data(
      void )
 {
-	libcerror_error_t *error                   = NULL;
+	libcerror_error_t *error                       = NULL;
 	libfsntfs_mft_attribute_list_t *attribute_list = NULL;
-	int result                                 = 0;
+	int result                                     = 0;
 
 	/* Initialize test
 	 */
@@ -242,11 +242,11 @@ on_error:
 int fsntfs_test_mft_attribute_list_read_from_attribute(
      void )
 {
-	libcerror_error_t *error                   = NULL;
+	libcerror_error_t *error                       = NULL;
 	libfsntfs_mft_attribute_list_t *attribute_list = NULL;
-	libfsntfs_io_handle_t *io_handle           = NULL;
-	libfsntfs_mft_attribute_t *mft_attribute   = NULL;
-	int result                                 = 0;
+	libfsntfs_io_handle_t *io_handle               = NULL;
+	libfsntfs_mft_attribute_t *mft_attribute       = NULL;
+	int result                                     = 0;
 
 	/* Initialize test
 	 */
@@ -460,6 +460,1081 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_mft_attribute_list_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_initialize(
+     void )
+{
+	libcerror_error_t *error                       = NULL;
+	libfsntfs_mft_attribute_list_t *attribute_list = NULL;
+	int result                                     = 0;
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                = 3;
+	int number_of_memset_fail_tests                = 1;
+	int test_number                                = 0;
+#endif
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &attribute_list,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_free(
+	          &attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_initialize(
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	attribute_list = (libfsntfs_mft_attribute_list_t *) 0x12345678UL;
+
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &attribute_list,
+	          0,
+	          &error );
+
+	attribute_list = NULL;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsntfs_mft_attribute_list_initialize with malloc failing
+		 */
+		fsntfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsntfs_mft_attribute_list_initialize(
+		          &attribute_list,
+		          0,
+		          &error );
+
+		if( fsntfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsntfs_test_malloc_attempts_before_fail = -1;
+
+			if( attribute_list != NULL )
+			{
+				libfsntfs_mft_attribute_list_free(
+				 &attribute_list,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "attribute_list",
+			 attribute_list );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsntfs_mft_attribute_list_initialize with memset failing
+		 */
+		fsntfs_test_memset_attempts_before_fail = test_number;
+
+		result = libfsntfs_mft_attribute_list_initialize(
+		          &attribute_list,
+		          0,
+		          &error );
+
+		if( fsntfs_test_memset_attempts_before_fail != -1 )
+		{
+			fsntfs_test_memset_attempts_before_fail = -1;
+
+			if( attribute_list != NULL )
+			{
+				libfsntfs_mft_attribute_list_free(
+				 &attribute_list,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "attribute_list",
+			 attribute_list );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute_list != NULL )
+	{
+		libfsntfs_mft_attribute_list_free(
+		 &attribute_list,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_free function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_free(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_free(
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_file_reference_free function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_file_reference_free(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	uint64_t *file_reference = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_file_reference_free(
+	          &file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_file_reference_free(
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_get_number_of_entries function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_get_number_of_entries(
+     libfsntfs_mft_attribute_list_t *attribute_list )
+{
+	libcerror_error_t *error = NULL;
+	int number_of_entries    = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_number_of_entries(
+	          attribute_list,
+	          &number_of_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 9 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_number_of_entries(
+	          NULL,
+	          &number_of_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_number_of_entries(
+	          attribute_list,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_get_entry_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_get_entry_by_index(
+     libfsntfs_mft_attribute_list_t *attribute_list )
+{
+	libcerror_error_t *error                                       = NULL;
+	libfsntfs_mft_attribute_list_entry_t *mft_attribute_list_entry = NULL;
+	int result                                                     = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_entry_by_index(
+	          attribute_list,
+	          0,
+	          &mft_attribute_list_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "mft_attribute_list_entry",
+	 mft_attribute_list_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_entry_by_index(
+	          NULL,
+	          0,
+	          &mft_attribute_list_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_entry_by_index(
+	          attribute_list,
+	          -1,
+	          &mft_attribute_list_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_entry_by_index(
+	          attribute_list,
+	          0,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_compare_by_base_record_file_reference function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_compare_by_base_record_file_reference(
+     void )
+{
+	libcerror_error_t *error                              = NULL;
+	libfsntfs_mft_attribute_list_t *first_attribute_list  = NULL;
+	libfsntfs_mft_attribute_list_t *second_attribute_list = NULL;
+	int result                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &first_attribute_list,
+	          10,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "first_attribute_list",
+	 first_attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &second_attribute_list,
+	          10,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "second_attribute_list",
+	 second_attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_compare_by_base_record_file_reference(
+	          first_attribute_list,
+	          second_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_EQUAL );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_attribute_list->base_record_file_reference = 5;
+
+	result = libfsntfs_mft_attribute_list_compare_by_base_record_file_reference(
+	          first_attribute_list,
+	          second_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_LESS );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_attribute_list->base_record_file_reference = 20;
+
+	result = libfsntfs_mft_attribute_list_compare_by_base_record_file_reference(
+	          first_attribute_list,
+	          second_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_GREATER );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_compare_by_base_record_file_reference(
+	          NULL,
+	          second_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_compare_by_base_record_file_reference(
+	          first_attribute_list,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_mft_attribute_list_free(
+	          &second_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "second_attribute_list",
+	 second_attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_free(
+	          &first_attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "first_attribute_list",
+	 first_attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( second_attribute_list != NULL )
+	{
+		libfsntfs_mft_attribute_list_free(
+		 &second_attribute_list,
+		 NULL );
+	}
+	if( first_attribute_list != NULL )
+	{
+		libfsntfs_mft_attribute_list_free(
+		 &first_attribute_list,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_get_number_of_file_references function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_get_number_of_file_references(
+     libfsntfs_mft_attribute_list_t *attribute_list )
+{
+	libcerror_error_t *error      = NULL;
+	int number_of_file_references = 0;
+	int result                    = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_number_of_file_references(
+	          attribute_list,
+	          &number_of_file_references,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_file_references",
+	 number_of_file_references,
+	 2 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_number_of_file_references(
+	          NULL,
+	          &number_of_file_references,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_number_of_file_references(
+	          attribute_list,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_get_file_reference_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_get_file_reference_by_index(
+     libfsntfs_mft_attribute_list_t *attribute_list )
+{
+	libcerror_error_t *error = NULL;
+	uint64_t file_reference  = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_file_reference_by_index(
+	          attribute_list,
+	          0,
+	          &file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_get_file_reference_by_index(
+	          NULL,
+	          0,
+	          &file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_file_reference_by_index(
+	          attribute_list,
+	          0,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_get_file_reference_by_index(
+	          attribute_list,
+	          -1,
+	          &file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_compare_file_reference function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_compare_file_reference(
+     void )
+{
+	libcerror_error_t *error       = NULL;
+	uint64_t first_file_reference  = 10;
+	uint64_t second_file_reference = 10;
+	int result                     = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_compare_file_reference(
+	          &first_file_reference,
+	          &second_file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_EQUAL );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_file_reference = 5;
+
+	result = libfsntfs_mft_attribute_list_compare_file_reference(
+	          &first_file_reference,
+	          &second_file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_LESS );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_file_reference = 20;
+
+	result = libfsntfs_mft_attribute_list_compare_file_reference(
+	          &first_file_reference,
+	          &second_file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 LIBCDATA_COMPARE_GREATER );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_compare_file_reference(
+	          NULL,
+	          &second_file_reference,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_list_compare_file_reference(
+	          &first_file_reference,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_list_insert_file_reference function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_list_insert_file_reference(
+     void )
+{
+	libcerror_error_t *error                       = NULL;
+	libfsntfs_mft_attribute_list_t *attribute_list = NULL;
+	int number_of_file_references                  = 0;
+	int result                                     = 0;
+
+	/* Initialize test
+	 */
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &attribute_list,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_list_insert_file_reference(
+	          attribute_list,
+	          100,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Insert duplicate (should succeed without adding duplicate)
+	 */
+	result = libfsntfs_mft_attribute_list_insert_file_reference(
+	          attribute_list,
+	          100,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_get_number_of_file_references(
+	          attribute_list,
+	          &number_of_file_references,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_file_references",
+	 number_of_file_references,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_list_insert_file_reference(
+	          NULL,
+	          100,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_mft_attribute_list_free(
+	          &attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute_list != NULL )
+	{
+		libfsntfs_mft_attribute_list_free(
+		 &attribute_list,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -474,16 +1549,28 @@ int main(
      char * const argv[] FSNTFS_TEST_ATTRIBUTE_UNUSED )
 #endif
 {
+#if defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT )
+	libcerror_error_t *error                       = NULL;
+	libfsntfs_mft_attribute_list_t *attribute_list = NULL;
+	int result                                     = 0;
+#endif
+
 	FSNTFS_TEST_UNREFERENCED_PARAMETER( argc )
 	FSNTFS_TEST_UNREFERENCED_PARAMETER( argv )
 
 #if defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT )
 
-/* TODO add tests for libfsntfs_mft_attribute_list_initialize */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_initialize",
+	 fsntfs_test_mft_attribute_list_initialize );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_free */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_free",
+	 fsntfs_test_mft_attribute_list_free );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_file_reference_free */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_file_reference_free",
+	 fsntfs_test_mft_attribute_list_file_reference_free );
 
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_mft_attribute_list_read_data",
@@ -493,19 +1580,123 @@ int main(
 	 "libfsntfs_mft_attribute_list_read_from_attribute",
 	 fsntfs_test_mft_attribute_list_read_from_attribute );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_get_number_of_entries */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_compare_by_base_record_file_reference",
+	 fsntfs_test_mft_attribute_list_compare_by_base_record_file_reference );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_get_entry_by_index */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_compare_file_reference",
+	 fsntfs_test_mft_attribute_list_compare_file_reference );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_compare_by_base_record_file_reference */
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_mft_attribute_list_insert_file_reference",
+	 fsntfs_test_mft_attribute_list_insert_file_reference );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_get_number_of_file_references */
+#if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
-/* TODO add tests for libfsntfs_mft_attribute_list_get_file_reference_by_index */
+	/* Initialize attribute_list for tests
+	 */
+	result = libfsntfs_mft_attribute_list_initialize(
+	          &attribute_list,
+	          0,
+	          &error );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_compare_file_reference */
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
 
-/* TODO add tests for libfsntfs_mft_attribute_list_insert_file_reference */
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_read_data(
+	          attribute_list,
+	          &( fsntfs_test_mft_attribute_list_data1[ 24 ] ),
+	          344,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_insert_file_reference(
+	          attribute_list,
+	          9,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_list_insert_file_reference(
+	          attribute_list,
+	          2248,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_list_get_number_of_entries",
+	 fsntfs_test_mft_attribute_list_get_number_of_entries,
+	 attribute_list );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_list_get_entry_by_index",
+	 fsntfs_test_mft_attribute_list_get_entry_by_index,
+	 attribute_list );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_list_get_number_of_file_references",
+	 fsntfs_test_mft_attribute_list_get_number_of_file_references,
+	 attribute_list );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_list_get_file_reference_by_index",
+	 fsntfs_test_mft_attribute_list_get_file_reference_by_index,
+	 attribute_list );
+
+	/* Clean up
+	 */
+	result = libfsntfs_mft_attribute_list_free(
+	          &attribute_list,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "attribute_list",
+	 attribute_list );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#endif /* !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 ) */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
@@ -514,6 +1705,17 @@ int main(
 #if defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT )
 
 on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute_list != NULL )
+	{
+		libfsntfs_mft_attribute_list_free(
+		 &attribute_list,
+		 NULL );
+	}
 	return( EXIT_FAILURE );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */

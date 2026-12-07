@@ -90,7 +90,12 @@ int libfsntfs_logged_utility_stream_values_initialize(
 		 "%s: unable to clear logged utility stream values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *logged_utility_stream_values );
+
+		*logged_utility_stream_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -197,7 +202,7 @@ int libfsntfs_logged_utility_stream_values_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported logged utility stream data size: %" PRIzd "\n",
+		 "%s: unsupported logged utility stream data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

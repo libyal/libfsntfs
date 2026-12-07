@@ -139,6 +139,7 @@ stamp-h[1-9]
 /tests/atconfig
 /tests/atlocal
 /tests/fsntfs_test_attribute
+/tests/fsntfs_test_attribute_list_attribute
 /tests/fsntfs_test_attribute_list_entry
 /tests/fsntfs_test_bitmap_values
 /tests/fsntfs_test_buffer_data_handle
@@ -183,15 +184,18 @@ stamp-h[1-9]
 /tests/fsntfs_test_mft_metadata_file
 /tests/fsntfs_test_name
 /tests/fsntfs_test_notify
+/tests/fsntfs_test_object_identifier_attribute
 /tests/fsntfs_test_object_identifier_values
 /tests/fsntfs_test_path_hint
 /tests/fsntfs_test_profiler
 /tests/fsntfs_test_reparse_point_attribute
 /tests/fsntfs_test_reparse_point_values
 /tests/fsntfs_test_sds_index_value
+/tests/fsntfs_test_security_descriptor_attribute
 /tests/fsntfs_test_security_descriptor_index
 /tests/fsntfs_test_security_descriptor_index_value
 /tests/fsntfs_test_security_descriptor_values
+/tests/fsntfs_test_standard_information_attribute
 /tests/fsntfs_test_standard_information_values
 /tests/fsntfs_test_support
 /tests/fsntfs_test_tools_bodyfile

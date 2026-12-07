@@ -888,7 +888,7 @@ int libfsntfs_mft_entry_read_attributes_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-		 "%s: unsupported data size value too small\n",
+		 "%s: unsupported data size value too small.",
 		 function );
 
 		return( -1 );
@@ -1049,7 +1049,8 @@ int libfsntfs_mft_entry_read_attributes_data(
 			 used_entry_size );
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	return( 1 );
 
 on_error:

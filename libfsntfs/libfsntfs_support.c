@@ -416,7 +416,8 @@ int libfsntfs_check_volume_signature_file_io_handle(
 	{
 		return( 1 );
 	}
-	/* TODO also check sector signature ? */
+	/* TODO also check sector signature ?
+	 */
 
 	return( 0 );
 

@@ -64,6 +64,10 @@ int fsntfs_test_close_file_io_handle(
      libbfio_handle_t **file_io_handle,
      libcerror_error_t **error );
 
+int fsntfs_test_build_synthetic_ntfs_volume(
+     uint8_t *volume_data,
+     size_t volume_data_size );
+
 #if defined( __cplusplus )
 }
 #endif

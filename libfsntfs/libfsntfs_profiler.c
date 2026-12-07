@@ -329,7 +329,7 @@ int libfsntfs_profiler_stop_timing(
 {
 	struct timespec stop_time;
 
-	static char *function = "libfsntfs_profiler_start_timing";
+	static char *function = "libfsntfs_profiler_stop_timing";
 	int64_t sample_time   = 0;
 
 	if( profiler == NULL )

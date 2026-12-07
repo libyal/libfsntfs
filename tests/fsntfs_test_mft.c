@@ -352,7 +352,8 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_mft_read_mft_entry */
+/* TODO: add tests for libfsntfs_mft_read_mft_entry
+ */
 
 /* Tests the libfsntfs_mft_get_number_of_entries function
  * Returns 1 if successful or 0 if not
@@ -466,7 +467,8 @@ int main(
 	 "libfsntfs_mft_free",
 	 fsntfs_test_mft_free );
 
-	/* TODO: add tests for libfsntfs_mft_read_mft_entry */
+	/* TODO: add tests for libfsntfs_mft_read_mft_entry
+	 */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 
@@ -516,9 +518,11 @@ int main(
 	 fsntfs_test_mft_get_number_of_entries,
 	 mft );
 
-	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index */
+	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index
+	 */
 
-	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index_no_cache */
+	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index_no_cache
+	 */
 
 	/* Clean up
 	 */
@@ -573,8 +577,8 @@ on_error:
 	if( mft != NULL )
 	{
 		libfsntfs_mft_free(
-	         &mft,
-	         &error );
+		 &mft,
+		 &error );
 	}
 	if( io_handle != NULL )
 	{

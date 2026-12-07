@@ -2374,7 +2374,7 @@ int main(
 	/* Clean up
 	 */
 	result = libfsntfs_internal_attribute_free(
-		 (libfsntfs_internal_attribute_t **) &attribute,
+	          (libfsntfs_internal_attribute_t **) &attribute,
 	          &error );
 
 	FSNTFS_TEST_ASSERT_EQUAL_INT(

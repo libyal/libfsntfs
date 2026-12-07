@@ -376,6 +376,8 @@ PyObject *pyfsntfs_usn_change_journal_read_usn_record(
 	size_t journal_block_size = 0x1000;
 	ssize_t read_count        = 0;
 
+	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
+
 	if( pyfsntfs_usn_change_journal == NULL )
 	{
 		PyErr_Format(
@@ -394,7 +396,8 @@ PyObject *pyfsntfs_usn_change_journal_read_usn_record(
 
 		return( NULL );
 	}
-/* TODO get journal block size from USN change journal */
+	/* TODO get journal block size from USN change journal
+	 */
 	if( ( journal_block_size == 0 )
 	 || ( journal_block_size > (size_t) SSIZE_MAX ) )
 	{

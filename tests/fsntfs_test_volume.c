@@ -3161,6 +3161,779 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_volume_has_bitlocker_drive_encryption function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_volume_has_bitlocker_drive_encryption(
+     libfsntfs_volume_t *volume )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_volume_has_bitlocker_drive_encryption(
+	          volume,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_volume_has_bitlocker_drive_encryption(
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_volume_has_volume_shadow_snapshots function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_volume_has_volume_shadow_snapshots(
+     libfsntfs_volume_t *volume )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_volume_has_volume_shadow_snapshots(
+	          volume,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_volume_has_volume_shadow_snapshots(
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_volume_get_version function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_volume_get_version(
+     libfsntfs_volume_t *volume )
+{
+	libcerror_error_t *error = NULL;
+	uint8_t major_version    = 0;
+	uint8_t minor_version    = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_volume_get_version(
+	          volume,
+	          &major_version,
+	          &minor_version,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_volume_get_version(
+	          NULL,
+	          &major_version,
+	          &minor_version,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_volume_get_version(
+	          volume,
+	          NULL,
+	          &minor_version,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_volume_get_version(
+	          volume,
+	          &major_version,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Exercises file entries, sub-entries, ADS, security descriptor, reparse point,
+ * path hints, and data streams on the synthetic NTFS volume
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_volume_synthetic_file_entries(
+     libfsntfs_volume_t *volume )
+{
+	uint8_t buffer[ 128 ];
+	uint8_t utf8_path_sub[ 15 ] = { '\\', 's', 'u', 'b', '\\', 'c', 'h', 'i', 'l', 'd', '.', 't', 'x', 't', 0 };
+	uint8_t utf8_path_test[ 10 ] = { '\\', 't', 'e', 's', 't', '.', 't', 'x', 't', 0 };
+	uint8_t utf8_ads_name[ 4 ]  = { 'a', 'd', 's', 0 };
+	uint16_t utf16_ads_name[ 4 ] = { 'a', 'd', 's', 0 };
+	uint16_t utf16_buffer[ 128 ];
+	uint16_t utf16_sub_name[ 9 ] = { 't', 'e', 's', 't', '.', 't', 'x', 't', 0 };
+
+	libcerror_error_t *error                = NULL;
+	libfsntfs_attribute_t *attribute        = NULL;
+	libfsntfs_data_stream_t *data_stream    = NULL;
+	libfsntfs_file_entry_t *file_entry      = NULL;
+	libfsntfs_file_entry_t *root_directory  = NULL;
+	libfsntfs_file_entry_t *sub_file_entry  = NULL;
+	size64_t data_size                      = 0;
+	size64_t extent_size                    = 0;
+	size_t string_size                      = 0;
+	ssize_t read_count                      = 0;
+	off64_t extent_offset                   = 0;
+	off64_t offset                          = 0;
+	uint32_t extent_flags                   = 0;
+	int attribute_index                     = 0;
+	int number_of_ads                       = 0;
+	int number_of_attributes                = 0;
+	int number_of_extents                   = 0;
+	int number_of_sub_entries               = 0;
+	int result                              = 0;
+
+	/* Open root directory and enumerate sub file entries
+	 */
+	result = libfsntfs_volume_get_root_directory(
+	          volume,
+	          &root_directory,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_has_directory_entries_index(
+	          root_directory,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_number_of_sub_file_entries(
+	          root_directory,
+	          &number_of_sub_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_sub_entries",
+	 number_of_sub_entries,
+	 4 );
+
+	result = libfsntfs_file_entry_get_sub_file_entry_by_index(
+	          root_directory,
+	          0,
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_free(
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_sub_file_entry_by_utf8_name(
+	          root_directory,
+	          &( utf8_path_test[ 1 ] ),
+	          8,
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_free(
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_sub_file_entry_by_utf16_name(
+	          root_directory,
+	          utf16_sub_name,
+	          8,
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_free(
+	          &sub_file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_free(
+	          &root_directory,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Open nested path \sub\child.txt to exercise multi-level path traversal
+	 */
+	result = libfsntfs_volume_get_file_entry_by_utf8_path(
+	          volume,
+	          utf8_path_sub,
+	          14,
+	          &file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_free(
+	          &file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Open \test.txt and exercise all properties, ADS, reparse point, SD, path hint, and data stream
+	 */
+	result = libfsntfs_volume_get_file_entry_by_utf8_path(
+	          volume,
+	          utf8_path_test,
+	          9,
+	          &file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Path hints (exercises libfsntfs_file_system_get_path_hint; attribute 1 is $FILE_NAME)
+	 */
+	result = libfsntfs_file_entry_get_utf8_path_hint_size(
+	          file_entry,
+	          1,
+	          &string_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf8_path_hint(
+	          file_entry,
+	          1,
+	          buffer,
+	          128,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf16_path_hint_size(
+	          file_entry,
+	          1,
+	          &string_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf16_path_hint(
+	          file_entry,
+	          1,
+	          utf16_buffer,
+	          128,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Symbolic link target (from reparse point)
+	 */
+	result = libfsntfs_file_entry_get_utf8_symbolic_link_target_size(
+	          file_entry,
+	          &string_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf8_symbolic_link_target(
+	          file_entry,
+	          buffer,
+	          128,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf16_symbolic_link_target_size(
+	          file_entry,
+	          &string_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_utf16_symbolic_link_target(
+	          file_entry,
+	          utf16_buffer,
+	          128,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Security descriptor lookup via $Secure ($SII/$SDS)
+	 */
+	result = libfsntfs_file_entry_get_security_descriptor_size(
+	          file_entry,
+	          &string_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SIZE(
+	 "string_size",
+	 string_size,
+	 (size_t) 100 );
+
+	result = libfsntfs_file_entry_get_security_descriptor(
+	          file_entry,
+	          buffer,
+	          128,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Attributes enumeration
+	 */
+	result = libfsntfs_file_entry_get_number_of_attributes(
+	          file_entry,
+	          &number_of_attributes,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( attribute_index = 0;
+	     attribute_index < number_of_attributes;
+	     attribute_index++ )
+	{
+		result = libfsntfs_file_entry_get_attribute_by_index(
+		          file_entry,
+		          attribute_index,
+		          &attribute,
+		          &error );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libfsntfs_attribute_free(
+		          &attribute,
+		          &error );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	/* Alternate data streams
+	 */
+	result = libfsntfs_file_entry_get_number_of_alternate_data_streams(
+	          file_entry,
+	          &number_of_ads,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_ads",
+	 number_of_ads,
+	 1 );
+
+	result = libfsntfs_file_entry_get_alternate_data_stream_by_index(
+	          file_entry,
+	          0,
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_data_stream_free(
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_has_alternate_data_stream_by_utf8_name(
+	          file_entry,
+	          utf8_ads_name,
+	          3,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_has_alternate_data_stream_by_utf16_name(
+	          file_entry,
+	          utf16_ads_name,
+	          3,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_alternate_data_stream_by_utf8_name(
+	          file_entry,
+	          utf8_ads_name,
+	          3,
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_data_stream_free(
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_entry_get_alternate_data_stream_by_utf16_name(
+	          file_entry,
+	          utf16_ads_name,
+	          3,
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_data_stream_free(
+	          &data_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Default data stream read, seek, size, offset, extents
+	 */
+	result = libfsntfs_file_entry_get_size(
+	          file_entry,
+	          &data_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "data_size",
+	 data_size,
+	 (uint64_t) 11 );
+
+	read_count = libfsntfs_file_entry_read_buffer(
+	              file_entry,
+	              buffer,
+	              11,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 11 );
+
+	result = libfsntfs_file_entry_get_offset(
+	          file_entry,
+	          &offset,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	offset = libfsntfs_file_entry_seek_offset(
+	          file_entry,
+	          0,
+	          SEEK_SET,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 0 );
+
+	read_count = libfsntfs_file_entry_read_buffer_at_offset(
+	              file_entry,
+	              buffer,
+	              5,
+	              0,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 5 );
+
+	result = libfsntfs_file_entry_get_number_of_extents(
+	          file_entry,
+	          &number_of_extents,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	if( number_of_extents > 0 )
+	{
+		result = libfsntfs_file_entry_get_extent_by_index(
+		          file_entry,
+		          0,
+		          &extent_offset,
+		          &extent_size,
+		          &extent_flags,
+		          &error );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+	}
+	result = libfsntfs_file_entry_free(
+	          &file_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( attribute != NULL )
+	{
+		libfsntfs_attribute_free(
+		 &attribute,
+		 NULL );
+	}
+	if( data_stream != NULL )
+	{
+		libfsntfs_data_stream_free(
+		 &data_stream,
+		 NULL );
+	}
+	if( sub_file_entry != NULL )
+	{
+		libfsntfs_file_entry_free(
+		 &sub_file_entry,
+		 NULL );
+	}
+	if( file_entry != NULL )
+	{
+		libfsntfs_file_entry_free(
+		 &file_entry,
+		 NULL );
+	}
+	if( root_directory != NULL )
+	{
+		libfsntfs_file_entry_free(
+		 &root_directory,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -3173,6 +3946,8 @@ int main(
      char * const argv[] )
 #endif
 {
+	uint8_t synthetic_volume_data[ 32768 ];
+
 	libbfio_handle_t *file_io_handle  = NULL;
 	libcerror_error_t *error          = NULL;
 	libfsntfs_volume_t *volume        = NULL;
@@ -3318,7 +4093,57 @@ int main(
 		 "error",
 		 error );
 	}
-	if( ( result != 0 )
+	else
+	{
+		result = fsntfs_test_build_synthetic_ntfs_volume(
+		          synthetic_volume_data,
+		          32768 );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		result = libbfio_memory_range_initialize(
+		          &file_io_handle,
+		          &error );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+		 "file_io_handle",
+		 file_io_handle );
+
+		FSNTFS_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libbfio_memory_range_set(
+		          file_io_handle,
+		          synthetic_volume_data,
+		          32768,
+		          &error );
+
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		FSNTFS_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		FSNTFS_TEST_RUN(
+		 "libfsntfs_volume_close",
+		 fsntfs_test_volume_close );
+
+		result = 1;
+	}
+	if( ( source != NULL )
+	 && ( result != 0 )
 	 && ( volume_offset == 0 ) )
 	{
 		FSNTFS_TEST_RUN_WITH_ARGS(
@@ -3349,11 +4174,14 @@ int main(
 		 fsntfs_test_volume_open_close,
 		 source );
 
-		/* TODO: add tests for libfsntfs_internal_volume_open_read */
+		/* TODO: add tests for libfsntfs_internal_volume_open_read
+		 */
 
-		/* TODO: add tests for libfsntfs_internal_volume_read_bitmap */
+		/* TODO: add tests for libfsntfs_internal_volume_read_bitmap
+		 */
 
-		/* TODO: add tests for libfsntfs_internal_volume_read_security_descriptors */
+		/* TODO: add tests for libfsntfs_internal_volume_read_security_descriptors
+		 */
 	}
 	if( result != 0 )
 	{
@@ -3382,9 +4210,15 @@ int main(
 		 fsntfs_test_volume_signal_abort,
 		 volume );
 
-		/* TODO: add tests for libfsntfs_volume_has_bitlocker_drive_encryption */
+		FSNTFS_TEST_RUN_WITH_ARGS(
+		 "libfsntfs_volume_has_bitlocker_drive_encryption",
+		 fsntfs_test_volume_has_bitlocker_drive_encryption,
+		 volume );
 
-		/* TODO: add tests for libfsntfs_volume_has_volume_shadow_snapshots */
+		FSNTFS_TEST_RUN_WITH_ARGS(
+		 "libfsntfs_volume_has_volume_shadow_snapshots",
+		 fsntfs_test_volume_has_volume_shadow_snapshots,
+		 volume );
 
 		FSNTFS_TEST_RUN_WITH_ARGS(
 		 "libfsntfs_volume_get_bytes_per_sector",
@@ -3426,7 +4260,10 @@ int main(
 		 fsntfs_test_volume_get_utf16_name,
 		 volume );
 
-		/* TODO: add tests for libfsntfs_volume_get_version */
+		FSNTFS_TEST_RUN_WITH_ARGS(
+		 "libfsntfs_volume_get_version",
+		 fsntfs_test_volume_get_version,
+		 volume );
 
 		FSNTFS_TEST_RUN_WITH_ARGS(
 		 "libfsntfs_volume_get_serial_number",
@@ -3480,6 +4317,14 @@ int main(
 		 "libfsntfs_volume_get_usn_change_journal",
 		 fsntfs_test_volume_get_usn_change_journal,
 		 volume );
+
+		if( source == NULL )
+		{
+			FSNTFS_TEST_RUN_WITH_ARGS(
+			 "libfsntfs_volume_synthetic_file_entries",
+			 fsntfs_test_volume_synthetic_file_entries,
+			 volume );
+		}
 
 		/* Clean up
 		 */

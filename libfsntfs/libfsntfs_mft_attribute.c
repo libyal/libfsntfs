@@ -95,7 +95,12 @@ int libfsntfs_mft_attribute_initialize(
 		 "%s: unable to clear MFT attribute.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *mft_attribute );
+
+		*mft_attribute = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -454,7 +459,7 @@ int libfsntfs_mft_attribute_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-		 "%s: unsupported data size value too small\n",
+		 "%s: unsupported data size value too small.",
 		 function );
 
 		return( -1 );
@@ -597,7 +602,7 @@ int libfsntfs_mft_attribute_read_data(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 			 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-			 "%s: unsupported data size value too small\n",
+			 "%s: unsupported data size value too small.",
 			 function );
 
 			return( -1 );
@@ -673,7 +678,7 @@ int libfsntfs_mft_attribute_read_data(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 			 LIBCERROR_ARGUMENT_ERROR_VALUE_TOO_SMALL,
-			 "%s: unsupported data size value too small\n",
+			 "%s: unsupported data size value too small.",
 			 function );
 
 			return( -1 );
@@ -959,7 +964,7 @@ int libfsntfs_mft_attribute_read_data(
 			libcnotify_printf(
 			 "\n" );
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 	if( ( mft_attribute->non_resident_flag & 0x01 ) == 0 )
 	{

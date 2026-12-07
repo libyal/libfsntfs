@@ -31,8 +31,8 @@
 #include "fsntfs_test_functions.h"
 #include "fsntfs_test_libbfio.h"
 #include "fsntfs_test_libcerror.h"
-#include "fsntfs_test_libfsntfs.h"
 #include "fsntfs_test_libfdata.h"
+#include "fsntfs_test_libfsntfs.h"
 #include "fsntfs_test_macros.h"
 #include "fsntfs_test_memory.h"
 #include "fsntfs_test_unused.h"
@@ -1076,6 +1076,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

@@ -93,7 +93,12 @@ int libfsntfs_object_identifier_values_initialize(
 		 "%s: unable to clear object identifier values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *object_identifier_values );
+
+		*object_identifier_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -147,7 +152,7 @@ int libfsntfs_object_identifier_values_read_data(
      size_t data_size,
      libcerror_error_t **error )
 {
-	static char *function = "libfsntfs_object_identifier_read_data";
+	static char *function = "libfsntfs_object_identifier_values_read_data";
 
 	if( object_identifier_values == NULL )
 	{
@@ -201,7 +206,7 @@ int libfsntfs_object_identifier_values_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported object identifier data size: %" PRIzd "\n",
+		 "%s: unsupported object identifier data size: %" PRIzu ".",
 		 function,
 		 data_size );
 
@@ -243,7 +248,8 @@ int libfsntfs_object_identifier_values_read_data(
 			return( -1 );
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( data_size > 16 )
 	{
 		if( memory_copy(
@@ -346,7 +352,7 @@ int libfsntfs_object_identifier_values_read_data(
 				return( -1 );
 			}
 		}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
 	}
 #if defined( HAVE_DEBUG_OUTPUT )
 	if( libcnotify_verbose != 0 )

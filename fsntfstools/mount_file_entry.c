@@ -289,7 +289,8 @@ int mount_file_entry_get_parent_file_entry(
 
 		return( -1 );
 	}
-/* TODO implement libfsntfs_item_get_parent function */
+/* TODO implement libfsntfs_item_get_parent function
+ */
 
 	return( 1 );
 }
@@ -830,7 +831,8 @@ int mount_file_entry_get_symbolic_link_target(
 
 		return( -1 );
 	}
-/* TODO rewrite symbolic link target */
+	/* TODO rewrite symbolic link target
+	 */
 	return( 1 );
 }
 

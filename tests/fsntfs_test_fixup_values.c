@@ -145,7 +145,8 @@ int fsntfs_test_fixup_values_apply(
 	 "error",
 	 error );
 
-/* TODO check if fix-up values have been applied */
+/* TODO check if fix-up values have been applied
+ */
 
 	/* Initialize test
 	 */
@@ -184,7 +185,8 @@ int fsntfs_test_fixup_values_apply(
 	 "error",
 	 error );
 
-/* TODO check if fix-up values have been applied */
+/* TODO check if fix-up values have been applied
+ */
 
 	/* Initialize test
 	 */
@@ -318,6 +320,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
+#endif
 }
 

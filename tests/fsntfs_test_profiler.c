@@ -341,15 +341,18 @@ int main(
 	 "libfsntfs_profiler_free",
 	 fsntfs_test_profiler_free );
 
-	/* TODO: add tests for libfsntfs_profiler_open */
+	/* TODO: add tests for libfsntfs_profiler_open
+	 */
 
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_profiler_close",
 	 fsntfs_test_profiler_close );
 
-	/* TODO: add tests for libfsntfs_profiler_start_timing */
+	/* TODO: add tests for libfsntfs_profiler_start_timing
+	 */
 
-	/* TODO: add tests for libfsntfs_profiler_stop_timing */
+	/* TODO: add tests for libfsntfs_profiler_stop_timing
+	 */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 

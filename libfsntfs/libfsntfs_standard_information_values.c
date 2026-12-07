@@ -92,7 +92,12 @@ int libfsntfs_standard_information_values_initialize(
 		 "%s: unable to clear standard information values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *standard_information_values );
+
+		*standard_information_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -207,7 +212,7 @@ int libfsntfs_standard_information_values_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported standard information data size: %" PRIzd "\n",
+		 "%s: unsupported standard information data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

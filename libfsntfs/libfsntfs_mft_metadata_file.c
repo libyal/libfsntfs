@@ -617,7 +617,7 @@ int libfsntfs_mft_metadata_file_open_file_io_handle(
      libcerror_error_t **error )
 {
 	libfsntfs_internal_mft_metadata_file_t *internal_mft_metadata_file = NULL;
-	static char *function                                              = "libfsntfs_volume_open_file_io_handle";
+	static char *function                                              = "libfsntfs_mft_metadata_file_open_file_io_handle";
 	int bfio_access_flags                                              = 0;
 	int file_io_handle_is_open                                         = 0;
 	uint8_t file_io_handle_opened_in_library                           = 0;
@@ -774,7 +774,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -849,7 +849,8 @@ int libfsntfs_mft_metadata_file_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_mft_metadata_file->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1024,12 +1025,16 @@ int libfsntfs_internal_mft_metadata_file_open_read(
 
 		return( -1 );
 	}
-/* TODO allow to set the values */
-/* TODO scan for signature to determine MFT entry size */
+/* TODO allow to set the values
+ */
+/* TODO scan for signature to determine MFT entry size
+ */
 	internal_mft_metadata_file->io_handle->bytes_per_sector   = 512;
-/* TODO if not set FILE signature try scan? */
+	/* TODO if not set FILE signature try scan?
+	 */
 	internal_mft_metadata_file->io_handle->mft_entry_size     = 1024;
-/* TODO if not set INDX signature try scan? */
+	/* TODO if not set INDX signature try scan?
+	 */
 	internal_mft_metadata_file->io_handle->index_entry_size   = 4096;
 	internal_mft_metadata_file->io_handle->cluster_block_size = 4096;
 

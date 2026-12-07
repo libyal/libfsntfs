@@ -92,7 +92,12 @@ int libfsntfs_volume_header_initialize(
 		 "%s: unable to clear volume header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *volume_header );
+
+		*volume_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

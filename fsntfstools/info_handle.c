@@ -36,9 +36,9 @@
 #include "fsntfstools_libcpath.h"
 #include "fsntfstools_libfdatetime.h"
 #include "fsntfstools_libfguid.h"
-#include "fsntfstools_libfwnt.h"
 #include "fsntfstools_libfsntfs.h"
 #include "fsntfstools_libfusn.h"
+#include "fsntfstools_libfwnt.h"
 #include "fsntfstools_libhmac.h"
 #include "fsntfstools_libuna.h"
 #include "info_handle.h"
@@ -1342,18 +1342,18 @@ int info_handle_filetime_value_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfdatetime_filetime_copy_to_utf16_string(
-			  filetime,
-			  (uint16_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint16_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #else
 		result = libfdatetime_filetime_copy_to_utf8_string(
-			  filetime,
-			  (uint8_t *) date_time_string,
-			  48,
-			  LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
-			  error );
+		          filetime,
+		          (uint8_t *) date_time_string,
+		          48,
+		          LIBFDATETIME_STRING_FORMAT_TYPE_CTIME | LIBFDATETIME_STRING_FORMAT_FLAG_DATE_TIME_NANO_SECONDS,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -1466,9 +1466,9 @@ int info_handle_security_descriptor_fprint(
 	 "\tSecurity descriptor:\n" );
 
 	result = libfwnt_security_descriptor_get_owner(
-		  security_descriptor,
-		  &security_identifier,
-		  error );
+	          security_descriptor,
+	          &security_identifier,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1501,7 +1501,7 @@ int info_handle_security_descriptor_fprint(
 		if( value_string_size > 0 )
 		{
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1516,18 +1516,18 @@ int info_handle_security_descriptor_fprint(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libfwnt_security_identifier_copy_to_utf16_string(
-				  security_identifier,
-				  (uint16_t *) value_string,
-				  value_string_size,
-				  0,
-				  error );
+			          security_identifier,
+			          (uint16_t *) value_string,
+			          value_string_size,
+			          0,
+			          error );
 #else
 			result = libfwnt_security_identifier_copy_to_utf8_string(
-				  security_identifier,
-				  (uint8_t *) value_string,
-				  value_string_size,
-				  0,
-				  error );
+			          security_identifier,
+			          (uint8_t *) value_string,
+			          value_string_size,
+			          0,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1565,9 +1565,9 @@ int info_handle_security_descriptor_fprint(
 		}
 	}
 	result = libfwnt_security_descriptor_get_group(
-		  security_descriptor,
-		  &security_identifier,
-		  error );
+	          security_descriptor,
+	          &security_identifier,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1600,7 +1600,7 @@ int info_handle_security_descriptor_fprint(
 		if( value_string_size > 0 )
 		{
 			value_string = system_string_allocate(
-					value_string_size );
+			                value_string_size );
 
 			if( value_string == NULL )
 			{
@@ -1615,18 +1615,18 @@ int info_handle_security_descriptor_fprint(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libfwnt_security_identifier_copy_to_utf16_string(
-				  security_identifier,
-				  (uint16_t *) value_string,
-				  value_string_size,
-				  0,
-				  error );
+			          security_identifier,
+			          (uint16_t *) value_string,
+			          value_string_size,
+			          0,
+			          error );
 #else
 			result = libfwnt_security_identifier_copy_to_utf8_string(
-				  security_identifier,
-				  (uint8_t *) value_string,
-				  value_string_size,
-				  0,
-				  error );
+			          security_identifier,
+			          (uint8_t *) value_string,
+			          value_string_size,
+			          0,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -1664,9 +1664,9 @@ int info_handle_security_descriptor_fprint(
 		}
 	}
 	result = libfwnt_security_descriptor_get_discretionary_acl(
-		  security_descriptor,
-		  &access_control_list,
-		  error );
+	          security_descriptor,
+	          &access_control_list,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1719,7 +1719,8 @@ int info_handle_security_descriptor_fprint(
 
 				goto on_error;
 			}
-/* TODO print ACE */
+			/* TODO print ACE
+			 */
 			if( libfwnt_access_control_entry_free(
 			     &access_control_entry,
 			     error ) != 1 )
@@ -1750,9 +1751,9 @@ int info_handle_security_descriptor_fprint(
 		}
 	}
 	result = libfwnt_security_descriptor_get_system_acl(
-		  security_descriptor,
-		  &access_control_list,
-		  error );
+	          security_descriptor,
+	          &access_control_list,
+	          error );
 
 	if( result == -1 )
 	{
@@ -1853,7 +1854,8 @@ int info_handle_security_descriptor_fprint(
 
 				goto on_error;
 			}
-/* TODO ignore ACE without access mask? */
+			/* TODO ignore ACE without access mask?
+			 */
 			result = libfwnt_access_control_entry_get_security_identifier(
 			          access_control_entry,
 			          &security_identifier,
@@ -1890,7 +1892,7 @@ int info_handle_security_descriptor_fprint(
 				if( value_string_size > 0 )
 				{
 					value_string = system_string_allocate(
-							value_string_size );
+					                value_string_size );
 
 					if( value_string == NULL )
 					{
@@ -1905,18 +1907,18 @@ int info_handle_security_descriptor_fprint(
 					}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 					result = libfwnt_security_identifier_copy_to_utf16_string(
-						  security_identifier,
-						  (uint16_t *) value_string,
-						  value_string_size,
-						  0,
-						  error );
+					          security_identifier,
+					          (uint16_t *) value_string,
+					          value_string_size,
+					          0,
+					          error );
 #else
 					result = libfwnt_security_identifier_copy_to_utf8_string(
-						  security_identifier,
-						  (uint8_t *) value_string,
-						  value_string_size,
-						  0,
-						  error );
+					          security_identifier,
+					          (uint8_t *) value_string,
+					          value_string_size,
+					          0,
+					          error );
 #endif
 					if( result != 1 )
 					{
@@ -3608,18 +3610,18 @@ int info_handle_object_identifier_attribute_fprint(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfguid_identifier_copy_to_utf16_string(
-		  guid,
-		  (uint16_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint16_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #else
 	result = libfguid_identifier_copy_to_utf8_string(
-		  guid,
-		  (uint8_t *) guid_string,
-		  48,
-		  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-		  error );
+	          guid,
+	          (uint8_t *) guid_string,
+	          48,
+	          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -3674,18 +3676,18 @@ int info_handle_object_identifier_attribute_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfguid_identifier_copy_to_utf16_string(
-			  guid,
-			  (uint16_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint16_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #else
 		result = libfguid_identifier_copy_to_utf8_string(
-			  guid,
-			  (uint8_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint8_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -3740,18 +3742,18 @@ int info_handle_object_identifier_attribute_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfguid_identifier_copy_to_utf16_string(
-			  guid,
-			  (uint16_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint16_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #else
 		result = libfguid_identifier_copy_to_utf8_string(
-			  guid,
-			  (uint8_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint8_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -3806,18 +3808,18 @@ int info_handle_object_identifier_attribute_fprint(
 		}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 		result = libfguid_identifier_copy_to_utf16_string(
-			  guid,
-			  (uint16_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint16_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #else
 		result = libfguid_identifier_copy_to_utf8_string(
-			  guid,
-			  (uint8_t *) guid_string,
-			  48,
-			  LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
-			  error );
+		          guid,
+		          (uint8_t *) guid_string,
+		          48,
+		          LIBFGUID_STRING_FORMAT_FLAG_USE_LOWER_CASE,
+		          error );
 #endif
 		if( result != 1 )
 		{
@@ -3972,7 +3974,8 @@ int info_handle_reparse_point_attribute_fprint(
 		 info_handle->notify_stream,
 		 "\n" );
 	}
-/* TODO sanitize substitute name ? */
+/* TODO sanitize substitute name ?
+ */
 
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libfsntfs_reparse_point_attribute_get_utf16_substitute_name_size(
@@ -4684,7 +4687,7 @@ int info_handle_file_entry_value_fprint(
 	uint32_t file_attribute_flags        = 0;
 	int result                           = 0;
 
-#ifdef TODO
+#if defined( TODO )
 	size_t security_descriptor_data_size = 0;
 #endif
 
@@ -5026,7 +5029,7 @@ int info_handle_file_entry_value_fprint(
 		 file_attribute_flags,
 		 info_handle->notify_stream );
 	}
-#ifdef TODO
+#if defined( TODO )
 	result = libfsntfs_file_entry_get_security_descriptor_size(
 	          file_entry,
 	          &security_descriptor_data_size,
@@ -5094,8 +5097,10 @@ int info_handle_file_entry_value_fprint(
 
 		security_descriptor_data = NULL;
 	}
-#endif
-/* TODO print attributes + ADS ? */
+#endif /* defined( TODO ) */
+
+/* TODO print attributes + ADS ?
+ */
 
 	if( file_entry_name != NULL )
 	{
@@ -5352,8 +5357,8 @@ int info_handle_bodyfile_file_name_attribute_fprint(
 	else
 	{
 		result = libfsntfs_file_entry_has_directory_entries_index(
-			  file_entry,
-			  error );
+		          file_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -5627,8 +5632,8 @@ int info_handle_bodyfile_i30_entry_fprint(
 	else
 	{
 		result = libfsntfs_file_entry_has_directory_entries_index(
-			  file_entry,
-			  error );
+		          file_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -5963,8 +5968,8 @@ int info_handle_bodyfile_index_root_attribute_fprint(
 	else
 	{
 		result = libfsntfs_file_entry_has_directory_entries_index(
-			  file_entry,
-			  error );
+		          file_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -6035,9 +6040,9 @@ int info_handle_bodyfile_index_root_attribute_fprint(
 	if( ( attribute_name != NULL )
          && ( ( attribute_name_size != 5 )
 	  ||  ( narrow_string_compare(
-	       attribute_name,
-	       "$I30",
-	       4 ) != 0 ) ) )
+	         attribute_name,
+	         "$I30",
+	         4 ) != 0 ) ) )
 	{
 		fprintf(
 		 info_handle->bodyfile_stream,
@@ -6355,8 +6360,8 @@ int info_handle_bodyfile_file_entry_value_fprint(
 		}
 	}
 	result = libfsntfs_file_entry_has_default_data_stream(
-		  file_entry,
-		  error );
+	          file_entry,
+	          error );
 
 	if( result == -1 )
 	{
@@ -6393,8 +6398,8 @@ int info_handle_bodyfile_file_entry_value_fprint(
 	else
 	{
 		result = libfsntfs_file_entry_has_directory_entries_index(
-			  file_entry,
-			  error );
+		          file_entry,
+		          error );
 
 		if( result == -1 )
 		{
@@ -6924,8 +6929,8 @@ int info_handle_file_entry_fprint(
 		                          file_entry_name );
 	}
 	result = libfsntfs_file_entry_has_default_data_stream(
-		  file_entry,
-		  error );
+	          file_entry,
+	          error );
 
 	if( result == -1 )
 	{
@@ -7131,9 +7136,9 @@ int info_handle_file_entry_fprint(
 				if( ( attribute_name != NULL )
 				 && ( ( attribute_name_size != 5 )
 				  ||  ( narrow_string_compare(
-				       attribute_name,
-				       "$I30",
-				       4 ) != 0 ) ) )
+				         attribute_name,
+				         "$I30",
+				         4 ) != 0 ) ) )
 				{
 					fprintf(
 					 info_handle->notify_stream,
@@ -7300,16 +7305,16 @@ int info_handle_file_entry_fprint(
 			}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 			result = libfsntfs_data_stream_get_utf16_name(
-				  alternate_data_stream,
-				  (uint16_t *) data_stream_name,
-				  data_stream_name_size,
-				  error );
+			          alternate_data_stream,
+			          (uint16_t *) data_stream_name,
+			          data_stream_name_size,
+			          error );
 #else
 			result = libfsntfs_data_stream_get_utf8_name(
-				  alternate_data_stream,
-				  (uint8_t *) data_stream_name,
-				  data_stream_name_size,
-				  error );
+			          alternate_data_stream,
+			          (uint8_t *) data_stream_name,
+			          data_stream_name_size,
+			          error );
 #endif
 			if( result != 1 )
 			{
@@ -8415,7 +8420,8 @@ int info_handle_file_entry_fprint_by_path(
 		 info_handle->notify_stream,
 		 "File entry:\n" );
 
-/* TODO remove data stream name */
+/* TODO remove data stream name
+ */
 		fprintf(
 		 info_handle->notify_stream,
 		 "\tPath\t\t\t\t: %" PRIs_SYSTEM "\n",
@@ -8566,7 +8572,8 @@ void info_handle_usn_record_update_reason_flags_fprint(
       uint32_t update_reason_flags,
       FILE *notify_stream )
 {
-/* TODO add description */
+/* TODO add description
+ */
 	if( ( update_reason_flags & LIBFUSN_UPDATE_REASON_FLAG_DATA_OVERWRITE ) != 0 )
 	{
 		fprintf(
@@ -8710,7 +8717,8 @@ void info_handle_usn_record_update_source_flags_fprint(
       uint32_t update_source_flags,
       FILE *notify_stream )
 {
-/* TODO add description */
+/* TODO add description
+ */
 	if( ( update_source_flags & LIBFUSN_UPDATE_SOURCE_FLAG_DATA_MANAGEMENT ) != 0 )
 	{
 		fprintf(
@@ -9098,7 +9106,8 @@ int info_handle_usn_change_journal_fprint(
 
 		return( 1 );
 	}
-/* TODO get journal block size from USN change journal */
+	/* TODO get journal block size from USN change journal
+	 */
 	journal_block_size = 0x1000;
 
 	if( ( journal_block_size == 0 )
@@ -9134,10 +9143,10 @@ int info_handle_usn_change_journal_fprint(
 	do
 	{
 		read_count = libfsntfs_usn_change_journal_read_usn_record(
-			      usn_change_journal,
-			      buffer,
-			      journal_block_size,
-			      error );
+		              usn_change_journal,
+		              buffer,
+		              journal_block_size,
+		              error );
 
 		if( read_count < 0 )
 		{
@@ -9530,7 +9539,8 @@ int info_handle_volume_fprint(
 	}
 	if( info_handle->input_mft_metadata_file != NULL )
 	{
-/* TODO */
+	/* TODO
+	 */
 	}
 	else if( info_handle->input_volume != NULL )
 	{
@@ -9658,7 +9668,8 @@ int info_handle_volume_fprint(
 		 info_handle->notify_stream,
 		 "\t\tModified by chkdsk\n" );
 	}
-/* TODO print more info */
+/* TODO print more info
+ */
 
 	fprintf(
 	 info_handle->notify_stream,

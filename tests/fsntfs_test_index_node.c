@@ -800,7 +800,8 @@ int main(
 	 fsntfs_test_index_node_get_number_of_values,
 	 index_node );
 
-	/* TODO add tests for libfsntfs_index_node_get_value_by_index */
+	/* TODO add tests for libfsntfs_index_node_get_value_by_index
+	 */
 
 	/* Clean up
 	 */

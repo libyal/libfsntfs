@@ -95,7 +95,12 @@ int libfsntfs_reparse_point_values_initialize(
 		 "%s: unable to clear reparse point values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *reparse_point_values );
+
+		*reparse_point_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -247,7 +252,8 @@ int libfsntfs_reparse_point_values_read_data(
 		libcnotify_printf(
 		 "\n" );
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( reparse_point_values->reparse_data_size > 0 )
 	{
 		if( ( sizeof( fsntfs_reparse_point_t ) > data_size )

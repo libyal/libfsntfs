@@ -91,7 +91,12 @@ int libfsntfs_volume_information_values_initialize(
 		 "%s: unable to clear volume information values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *volume_information_values );
+
+		*volume_information_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -198,7 +203,7 @@ int libfsntfs_volume_information_values_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: unsupported volume information data size: %" PRIzd "\n",
+		 "%s: unsupported volume information data size: %" PRIzu ".",
 		 function,
 		 data_size );
 

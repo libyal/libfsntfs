@@ -306,10 +306,10 @@ PyObject *pyfsntfs_reparse_point_attribute_get_substitute_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_reparse_point_attribute_get_utf8_substitute_name(
-		  pyfsntfs_attribute->attribute,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_attribute->attribute,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -331,9 +331,9 @@ PyObject *pyfsntfs_reparse_point_attribute_get_substitute_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );
@@ -419,10 +419,10 @@ PyObject *pyfsntfs_reparse_point_attribute_get_print_name(
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_reparse_point_attribute_get_utf8_print_name(
-		  pyfsntfs_attribute->attribute,
-		  name,
-		  name_size,
-		  &error );
+	          pyfsntfs_attribute->attribute,
+	          name,
+	          name_size,
+	          &error );
 
 	Py_END_ALLOW_THREADS
 
@@ -444,9 +444,9 @@ PyObject *pyfsntfs_reparse_point_attribute_get_print_name(
 	 * of the string
 	 */
 	string_object = PyUnicode_DecodeUTF8(
-			 (char *) name,
-			 (Py_ssize_t) name_size - 1,
-			 NULL );
+	                 (char *) name,
+	                 (Py_ssize_t) name_size - 1,
+	                 NULL );
 
 	PyMem_Free(
 	 name );

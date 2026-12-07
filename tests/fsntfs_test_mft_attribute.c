@@ -2672,9 +2672,11 @@ int main(
 	 fsntfs_test_mft_attribute_get_data_extents_array,
 	 mft_attribute2 );
 
-	/* TODO add tests for libfsntfs_mft_attribute_get_next_attribute */
+	/* TODO add tests for libfsntfs_mft_attribute_get_next_attribute
+	 */
 
-	/* TODO add tests for libfsntfs_mft_attribute_append_to_chain */
+	/* TODO add tests for libfsntfs_mft_attribute_append_to_chain
+	 */
 
 	/* Clean up
 	 */

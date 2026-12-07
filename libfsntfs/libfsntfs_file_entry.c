@@ -234,10 +234,10 @@ int libfsntfs_file_entry_initialize(
 				if( mft_entry->wof_compressed_data_attribute != NULL )
 				{
 					result = libfsntfs_internal_file_entry_get_reparse_point_attribute(
-						  internal_file_entry,
-						  mft_entry,
-						  &reparse_point_attribute,
-						  error );
+					          internal_file_entry,
+					          mft_entry,
+					          &reparse_point_attribute,
+					          error );
 
 					if( result == -1 )
 					{
@@ -3024,12 +3024,13 @@ int libfsntfs_file_entry_get_name_attribute_index(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid attribute index",
+		 "%s: invalid attribute index.",
 		 function );
 
 		return( -1 );
 	}
-/* TODO add thread lock suport */
+/* TODO add thread lock suport
+ */
 
 	if( internal_file_entry->directory_entry == NULL )
 	{
@@ -3559,7 +3560,8 @@ int libfsntfs_internal_file_entry_get_path_hint(
 
 		return( -1 );
 	}
-/* TODO cache path hint in attribute */
+	/* TODO cache path hint in attribute
+	 */
 	if( libfsntfs_internal_file_entry_get_attribute_by_index(
 	     internal_file_entry,
 	     internal_file_entry->mft_entry,
@@ -3697,7 +3699,7 @@ int libfsntfs_internal_file_entry_get_path_hint(
 		safe_path_hint->path_size      = parent_path_size + name_size;
 
 		safe_path_hint->path = (uint8_t *) memory_allocate(
-						    sizeof( uint8_t ) * safe_path_hint->path_size );
+		                                    sizeof( uint8_t ) * safe_path_hint->path_size );
 
 		if( safe_path_hint->path == NULL )
 		{
@@ -4353,10 +4355,10 @@ int libfsntfs_file_entry_get_utf8_symbolic_link_target(
 		else if( reparse_point_tag == 0xa000000c )
 		{
 			result = libfsntfs_reparse_point_attribute_get_utf8_substitute_name(
-				  reparse_point_attribute,
-				  utf8_string,
-				  utf8_string_size,
-				  error );
+			          reparse_point_attribute,
+			          utf8_string,
+			          utf8_string_size,
+			          error );
 
 			if( result == -1 )
 			{
@@ -4475,9 +4477,9 @@ int libfsntfs_file_entry_get_utf16_symbolic_link_target_size(
 		else if( reparse_point_tag == 0xa000000c )
 		{
 			result = libfsntfs_reparse_point_attribute_get_utf16_substitute_name_size(
-				  reparse_point_attribute,
-				  utf16_string_size,
-				  error );
+			          reparse_point_attribute,
+			          utf16_string_size,
+			          error );
 
 			if( result == -1 )
 			{
@@ -4597,10 +4599,10 @@ int libfsntfs_file_entry_get_utf16_symbolic_link_target(
 		else if( reparse_point_tag == 0xa000000c )
 		{
 			result = libfsntfs_reparse_point_attribute_get_utf16_substitute_name(
-				  reparse_point_attribute,
-				  utf16_string,
-				  utf16_string_size,
-				  error );
+			          reparse_point_attribute,
+			          utf16_string,
+			          utf16_string_size,
+			          error );
 
 			if( result == -1 )
 			{
@@ -4667,7 +4669,8 @@ int libfsntfs_file_entry_get_security_descriptor_size(
 	}
 	internal_file_entry = (libfsntfs_internal_file_entry_t *) file_entry;
 
-/* TODO add thread lock suport */
+/* TODO add thread lock suport
+ */
 
 	result = libfsntfs_internal_file_entry_get_security_descriptor_attribute(
 	          internal_file_entry,
@@ -4841,7 +4844,8 @@ int libfsntfs_file_entry_get_security_descriptor(
 	}
 	internal_file_entry = (libfsntfs_internal_file_entry_t *) file_entry;
 
-/* TODO add thread lock suport */
+/* TODO add thread lock suport
+ */
 
 	result = libfsntfs_internal_file_entry_get_security_descriptor_attribute(
 	          internal_file_entry,
