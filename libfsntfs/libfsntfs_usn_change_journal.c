@@ -471,11 +471,7 @@ ssize_t libfsntfs_usn_change_journal_read_usn_record(
 			}
 #endif /* defined( HAVE_DEBUG_OUTPUT ) */
 
-			if( ( internal_usn_change_journal->extent_flags & LIBFSNTFS_EXTENT_FLAG_IS_SPARSE ) != 0 )
-			{
-				internal_usn_change_journal->data_offset += internal_usn_change_journal->extent_size;
-			}
-			else
+			if( ( internal_usn_change_journal->extent_flags & LIBFSNTFS_EXTENT_FLAG_IS_SPARSE ) == 0 )
 			{
 				read_journal_block = 1;
 			}
@@ -537,6 +533,7 @@ ssize_t libfsntfs_usn_change_journal_read_usn_record(
 
 				return( -1 );
 			}
+			internal_usn_change_journal->data_offset          = journal_block_offset;
 			internal_usn_change_journal->journal_block_offset = 0;
 		}
 #if defined( HAVE_DEBUG_OUTPUT )
@@ -585,7 +582,7 @@ ssize_t libfsntfs_usn_change_journal_read_usn_record(
 
 		if( usn_record_size == 0 )
 		{
-			internal_usn_change_journal->data_offset          = internal_usn_change_journal->journal_block_size - internal_usn_change_journal->journal_block_offset;
+			internal_usn_change_journal->data_offset         += internal_usn_change_journal->journal_block_size - internal_usn_change_journal->journal_block_offset;
 			internal_usn_change_journal->journal_block_offset = internal_usn_change_journal->journal_block_size;
 		}
 	}
