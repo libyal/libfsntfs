@@ -200,7 +200,11 @@ enum LIBFSNTFS_FILE_ENTRY_FLAGS
 {
 	/* The file entry is based on MFT metadata only
 	 */
-	LIBFSNTFS_FILE_ENTRY_FLAGS_MFT_ONLY				= 0x01
+	LIBFSNTFS_FILE_ENTRY_FLAGS_MFT_ONLY				= 0x01,
+
+	/* The directory entries are only looked up by name
+	 */
+	LIBFSNTFS_FILE_ENTRY_FLAGS_LOOKUP_ONLY				= 0x02
 };
 
 /* The compression methods
