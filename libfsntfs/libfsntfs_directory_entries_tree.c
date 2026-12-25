@@ -773,6 +773,10 @@ on_error:
 }
 
 /* Reads the directory entries tree from the $I30 index
+ *
+ * If LIBFSNTFS_FILE_ENTRY_FLAGS_LOOKUP_ONLY is set the individual directory entries
+ * are not read and can only be retrieved by name
+ *
  * Returns 1 if successful or -1 on error
  */
 int libfsntfs_directory_entries_tree_read_from_i30_index(
@@ -960,21 +964,24 @@ int libfsntfs_directory_entries_tree_read_from_i30_index(
 
 			goto on_error;
 		}
-		if( libfsntfs_directory_entries_tree_read_from_index_node(
-		     directory_entries_tree,
-		     file_io_handle,
-		     directory_entries_tree->i30_index->root_node,
-		     0,
-		     error ) != 1 )
+		if( ( flags & LIBFSNTFS_FILE_ENTRY_FLAGS_LOOKUP_ONLY ) == 0 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_IO,
-			 LIBCERROR_IO_ERROR_READ_FAILED,
-			 "%s: unable to read directory entries tree from root node.",
-			 function );
+			if( libfsntfs_directory_entries_tree_read_from_index_node(
+			     directory_entries_tree,
+			     file_io_handle,
+			     directory_entries_tree->i30_index->root_node,
+			     0,
+			     error ) != 1 )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_IO,
+				 LIBCERROR_IO_ERROR_READ_FAILED,
+				 "%s: unable to read directory entries tree from root node.",
+				 function );
 
-			goto on_error;
+				goto on_error;
+			}
 		}
 		directory_entries_tree->use_case_folding = 0;
 
@@ -1218,6 +1225,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 	libfsntfs_index_value_t *index_value                  = NULL;
 	static char *function                                 = "libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name";
 	off64_t index_entry_offset                            = 0;
+	uint64_t sub_node_vcn                                 = 0;
 	int compare_result                                    = 0;
 	int index_value_entry                                 = 0;
 	int is_allocated                                      = 0;
@@ -1508,7 +1516,9 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 	}
 	else if( ( index_value->flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
 	{
-		if( index_value->sub_node_vcn > (uint64_t) INT_MAX )
+		sub_node_vcn = index_value->sub_node_vcn;
+
+		if( sub_node_vcn > (uint64_t) INT_MAX )
 		{
 			libcerror_error_set(
 			 error,
@@ -1522,7 +1532,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 		}
 		is_allocated = libfsntfs_index_sub_node_is_allocated(
 		                directory_entries_tree->i30_index,
-		                (int) index_value->sub_node_vcn,
+		                (int) sub_node_vcn,
 		                error );
 
 		if( is_allocated == -1 )
@@ -1533,20 +1543,20 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to determine if sub node with VCN: %d is allocated.",
 			 function,
-			 (int) index_value->sub_node_vcn );
+			 (int) sub_node_vcn );
 
 			goto on_error;
 		}
 		else if( is_allocated != 0 )
 		{
-			index_entry_offset = (off64_t) index_value->sub_node_vcn * (off64_t) directory_entries_tree->i30_index->io_handle->cluster_block_size;
+			index_entry_offset = (off64_t) sub_node_vcn * (off64_t) directory_entries_tree->i30_index->io_handle->cluster_block_size;
 
 			if( libfsntfs_index_get_sub_node(
 			     directory_entries_tree->i30_index,
 			     file_io_handle,
 			     directory_entries_tree->i30_index->index_node_cache,
 			     index_entry_offset,
-			     (int) index_value->sub_node_vcn,
+			     (int) sub_node_vcn,
 			     &sub_node,
 			     error ) != 1 )
 			{
@@ -1556,7 +1566,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve sub node with VCN: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
-				 (int) index_value->sub_node_vcn,
+				 (int) sub_node_vcn,
 				 index_entry_offset,
 				 index_entry_offset );
 
@@ -1580,7 +1590,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 				 LIBCERROR_IO_ERROR_READ_FAILED,
 				 "%s: unable to retrieve directory entry by UTF-8 string from index entry with VCN: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
-				 (int) index_value->sub_node_vcn,
+				 (int) sub_node_vcn,
 				 index_entry_offset,
 				 index_entry_offset );
 
@@ -1689,6 +1699,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 	libfsntfs_index_value_t *index_value                  = NULL;
 	static char *function                                 = "libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name";
 	off64_t index_entry_offset                            = 0;
+	uint64_t sub_node_vcn                                 = 0;
 	int compare_result                                    = 0;
 	int index_value_entry                                 = 0;
 	int is_allocated                                      = 0;
@@ -1980,7 +1991,9 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 	}
 	else if( ( index_value->flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
 	{
-		if( index_value->sub_node_vcn > (uint64_t) INT_MAX )
+		sub_node_vcn = index_value->sub_node_vcn;
+
+		if( sub_node_vcn > (uint64_t) INT_MAX )
 		{
 			libcerror_error_set(
 			 error,
@@ -1994,7 +2007,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 		}
 		is_allocated = libfsntfs_index_sub_node_is_allocated(
 		                directory_entries_tree->i30_index,
-		                (int) index_value->sub_node_vcn,
+		                (int) sub_node_vcn,
 		                error );
 
 		if( is_allocated == -1 )
@@ -2005,20 +2018,20 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 			 "%s: unable to determine if sub node with VCN: %d is allocated.",
 			 function,
-			 (int) index_value->sub_node_vcn );
+			 (int) sub_node_vcn );
 
 			goto on_error;
 		}
 		else if( is_allocated != 0 )
 		{
-			index_entry_offset = (off64_t) index_value->sub_node_vcn * (off64_t) directory_entries_tree->i30_index->io_handle->cluster_block_size;
+			index_entry_offset = (off64_t) sub_node_vcn * (off64_t) directory_entries_tree->i30_index->io_handle->cluster_block_size;
 
 			if( libfsntfs_index_get_sub_node(
 			     directory_entries_tree->i30_index,
 			     file_io_handle,
 			     directory_entries_tree->i30_index->index_node_cache,
 			     index_entry_offset,
-			     (int) index_value->sub_node_vcn,
+			     (int) sub_node_vcn,
 			     &sub_node,
 			     error ) != 1 )
 			{
@@ -2028,7 +2041,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 				 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 				 "%s: unable to retrieve sub node with VCN: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
-				 (int) index_value->sub_node_vcn,
+				 (int) sub_node_vcn,
 				 index_entry_offset,
 				 index_entry_offset );
 
@@ -2052,7 +2065,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 				 LIBCERROR_IO_ERROR_READ_FAILED,
 				 "%s: unable to retrieve directory entry by UTF-16 string from index entry with VCN: %d at offset: %" PRIi64 " (0x%08" PRIx64 ").",
 				 function,
-				 (int) index_value->sub_node_vcn,
+				 (int) sub_node_vcn,
 				 index_entry_offset,
 				 index_entry_offset );
 
