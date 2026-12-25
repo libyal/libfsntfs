@@ -1862,8 +1862,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 
 			goto on_error;
 		}
-		if( ( ( index_value->flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
-		 || ( compare_result != LIBUNA_COMPARE_EQUAL ) )
+		if( compare_result != LIBUNA_COMPARE_EQUAL )
 		{
 			if( libfsntfs_file_name_values_free(
 			     &file_name_values,
