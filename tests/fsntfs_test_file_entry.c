@@ -8644,7 +8644,7 @@ int main(
 	 file_entry );
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
-	 "libfsntfs_file_entry_get_file_atttribute_flags",
+	 "libfsntfs_file_entry_get_file_attribute_flags",
 	 fsntfs_test_file_entry_get_file_attribute_flags,
 	 file_entry );
 

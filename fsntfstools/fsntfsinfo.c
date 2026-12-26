@@ -404,7 +404,7 @@ int main( int argc, char * const argv[] )
 			{
 				fprintf(
 				 stderr,
-				 "Mising MFT entry index string.\n" );
+				 "Missing MFT entry index string.\n" );
 
 				goto on_error;
 			}

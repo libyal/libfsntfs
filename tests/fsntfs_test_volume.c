@@ -3397,7 +3397,7 @@ int fsntfs_test_volume_synthetic_file_entries(
 	int number_of_sub_entries               = 0;
 	int result                              = 0;
 
-	/* Open root directory and enumerate sub file entries
+	/* Open root directory and enumberate sub file entries
 	 */
 	result = libfsntfs_volume_get_root_directory(
 	          volume,
@@ -3661,7 +3661,7 @@ int fsntfs_test_volume_synthetic_file_entries(
 	 result,
 	 1 );
 
-	/* Attributes enumeration
+	/* Attributes enumberation
 	 */
 	result = libfsntfs_file_entry_get_number_of_attributes(
 	          file_entry,

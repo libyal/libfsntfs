@@ -1,5 +1,5 @@
 /*
- * The NTFS logged utillity stream attribute ($LOGGED_UTILITY_STREAM) definition
+ * The NTFS logged utility stream attribute ($LOGGED_UTILITY_STREAM) definition
  *
  * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
  *

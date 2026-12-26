@@ -926,7 +926,7 @@ int libfsntfs_internal_file_entry_get_attribute_by_index(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable to set atribute: %d in array.",
+			 "%s: unable to set attribute: %d in array.",
 			 function,
 			 attribute_index );
 
@@ -3029,7 +3029,7 @@ int libfsntfs_file_entry_get_name_attribute_index(
 
 		return( -1 );
 	}
-/* TODO add thread lock suport
+/* TODO add thread lock support
  */
 
 	if( internal_file_entry->directory_entry == NULL )
@@ -4669,7 +4669,7 @@ int libfsntfs_file_entry_get_security_descriptor_size(
 	}
 	internal_file_entry = (libfsntfs_internal_file_entry_t *) file_entry;
 
-/* TODO add thread lock suport
+/* TODO add thread lock support
  */
 
 	result = libfsntfs_internal_file_entry_get_security_descriptor_attribute(
@@ -4844,7 +4844,7 @@ int libfsntfs_file_entry_get_security_descriptor(
 	}
 	internal_file_entry = (libfsntfs_internal_file_entry_t *) file_entry;
 
-/* TODO add thread lock suport
+/* TODO add thread lock support
  */
 
 	result = libfsntfs_internal_file_entry_get_security_descriptor_attribute(

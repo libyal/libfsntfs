@@ -1,5 +1,6 @@
 MSVSCPP_FILES = \
 	fsntfs_test_attribute/fsntfs_test_attribute.vcproj \
+	fsntfs_test_attribute_list_attribute/fsntfs_test_attribute_list_attribute.vcproj \
 	fsntfs_test_attribute_list_entry/fsntfs_test_attribute_list_entry.vcproj \
 	fsntfs_test_bitmap_values/fsntfs_test_bitmap_values.vcproj \
 	fsntfs_test_buffer_data_handle/fsntfs_test_buffer_data_handle.vcproj \
@@ -44,15 +45,18 @@ MSVSCPP_FILES = \
 	fsntfs_test_mft_metadata_file/fsntfs_test_mft_metadata_file.vcproj \
 	fsntfs_test_name/fsntfs_test_name.vcproj \
 	fsntfs_test_notify/fsntfs_test_notify.vcproj \
+	fsntfs_test_object_identifier_attribute/fsntfs_test_object_identifier_attribute.vcproj \
 	fsntfs_test_object_identifier_values/fsntfs_test_object_identifier_values.vcproj \
 	fsntfs_test_path_hint/fsntfs_test_path_hint.vcproj \
 	fsntfs_test_profiler/fsntfs_test_profiler.vcproj \
 	fsntfs_test_reparse_point_attribute/fsntfs_test_reparse_point_attribute.vcproj \
 	fsntfs_test_reparse_point_values/fsntfs_test_reparse_point_values.vcproj \
 	fsntfs_test_sds_index_value/fsntfs_test_sds_index_value.vcproj \
+	fsntfs_test_security_descriptor_attribute/fsntfs_test_security_descriptor_attribute.vcproj \
 	fsntfs_test_security_descriptor_index/fsntfs_test_security_descriptor_index.vcproj \
 	fsntfs_test_security_descriptor_index_value/fsntfs_test_security_descriptor_index_value.vcproj \
 	fsntfs_test_security_descriptor_values/fsntfs_test_security_descriptor_values.vcproj \
+	fsntfs_test_standard_information_attribute/fsntfs_test_standard_information_attribute.vcproj \
 	fsntfs_test_standard_information_values/fsntfs_test_standard_information_values.vcproj \
 	fsntfs_test_support/fsntfs_test_support.vcproj \
 	fsntfs_test_tools_bodyfile/fsntfs_test_tools_bodyfile.vcproj \

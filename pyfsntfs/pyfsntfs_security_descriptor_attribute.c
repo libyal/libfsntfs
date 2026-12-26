@@ -166,8 +166,8 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 	libcerror_error_t *error            = NULL;
 	PyObject *string_object             = NULL;
 	static char *function               = "pyfsntfs_security_descriptor_attribute_get_data";
-	char *security_desciptor_data       = NULL;
-	size_t security_desciptor_data_size = 0;
+	char *security_descriptor_data       = NULL;
+	size_t security_descriptor_data_size = 0;
 	int result                          = 0;
 
 	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
@@ -185,7 +185,7 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 
 	result = libfsntfs_security_descriptor_attribute_get_security_descriptor_size(
 	          pyfsntfs_attribute->attribute,
-	          &security_desciptor_data_size,
+	          &security_descriptor_data_size,
 	          &error );
 
 	Py_END_ALLOW_THREADS
@@ -206,26 +206,26 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 #if PY_MAJOR_VERSION >= 3
 	string_object = PyBytes_FromStringAndSize(
 	                 NULL,
-	                 security_desciptor_data_size );
+	                 security_descriptor_data_size );
 
-	security_desciptor_data = PyBytes_AsString(
+	security_descriptor_data = PyBytes_AsString(
 	                           string_object );
 #else
 	/* Note that a size of 0 is not supported
 	 */
 	string_object = PyString_FromStringAndSize(
 	                 NULL,
-	                 security_desciptor_data_size );
+	                 security_descriptor_data_size );
 
-	security_desciptor_data = PyString_AsString(
+	security_descriptor_data = PyString_AsString(
 	                           string_object );
 #endif
 	Py_BEGIN_ALLOW_THREADS
 
 	result = libfsntfs_security_descriptor_attribute_get_security_descriptor(
 	          pyfsntfs_attribute->attribute,
-	          (uint8_t *) security_desciptor_data,
-	          security_desciptor_data_size,
+	          (uint8_t *) security_descriptor_data,
+	          security_descriptor_data_size,
 	          &error );
 
 	Py_END_ALLOW_THREADS

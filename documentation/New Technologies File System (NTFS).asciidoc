@@ -881,7 +881,7 @@ See section: <<file_attribute_flags,File attribute flags>>
 [yellow-background]*What does it contain and what is it used for?*
 | 40 | 4 | | [yellow-background]*Unknown (Version number)* +
 [yellow-background]*What does it contain and what is it used for?* +
-[yellow-background]*On Windows 10 does a value of 1 indicate case-senstive folder?*
+[yellow-background]*On Windows 10 does a value of 1 indicate case-sensitive folder?*
 | 44 | 4 | | [yellow-background]*Unknown (Class identifier)* +
 [yellow-background]*What does it contain and what is it used for?*
 4+| _Introduced in NTFS version 3.0_
@@ -910,7 +910,7 @@ to space limitations. The attribute list attribute can be stored as either a
 resident (for a small amount of data) and non-resident MFT attribute.
 
 The attribute list data contains an array of attribute list entries and stored
-as a continous stream accross one or more cluster blocks.
+as a continuous stream across one or more cluster blocks.
 
 Note that MFT entry 0 also can contain an attribute list and allows to store
 listed attributes beyond the first data run.
@@ -2819,7 +2819,7 @@ signature value                           : 0
 is compressed flag                        : 0
 ....
 
-It was observed in 2 differnt NTFS implementations that the entire block is
+It was observed in 2 different NTFS implementations that the entire block is
 filled with 0-byte values.
 
 TODO: verify behavior of Windows NTFS implementation.
@@ -2867,7 +2867,7 @@ compressed data offset                    : 16384 (0x00004000)
 compression flag byte                     : 0x00
 ....
 
-Different behavior was observed in 2 differnt NTFS implementations:
+Different behavior was observed in 2 different NTFS implementations:
 * one implementation fills the compressed block with the uncompressed data it could read and the rest with with 0-byte values
 * another implementation seems to provide the data that was already in its buffer
 

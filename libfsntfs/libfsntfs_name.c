@@ -554,7 +554,7 @@ int libfsntfs_name_compare_short(
 		{
 			return( LIBUNA_COMPARE_GREATER );
 		}
-		/* Compare the remainder of the name and short name as a case-insenstive string
+		/* Compare the remainder of the name and short name as a case-insensitive string
 		 */
 		while( ( name_index < name_size )
 		    && ( short_name_index < short_name_size ) )

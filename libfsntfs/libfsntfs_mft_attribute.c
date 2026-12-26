@@ -220,7 +220,7 @@ int libfsntfs_mft_attribute_clone(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
 		 LIBCERROR_MEMORY_ERROR_INSUFFICIENT,
-		 "%s: unable to create destnation MFT attribute.",
+		 "%s: unable to create destination MFT attribute.",
 		 function );
 
 		goto on_error;

@@ -1,5 +1,5 @@
 /*
- * Standard information attribute ($STANDARAD_INFORMATION) functions
+ * Standard information attribute ($STANDARD_INFORMATION) functions
  *
  * Copyright (C) 2010-2026, Joachim Metz <joachim.metz@gmail.com>
  *

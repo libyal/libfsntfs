@@ -156,7 +156,7 @@ int libfsntfs_mft_initialize(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_INITIALIZE_FAILED,
-		 "%s: unable to create signle MFT entry cache.",
+		 "%s: unable to create single MFT entry cache.",
 		 function );
 
 		goto on_error;

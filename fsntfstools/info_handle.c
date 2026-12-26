@@ -5383,7 +5383,7 @@ int info_handle_bodyfile_file_name_attribute_fprint(
 		file_mode_string[ 5 ] = '-';
 		file_mode_string[ 8 ] = '-';
 	}
-	/* Colums in a Sleuthkit 3.x and later bodyfile
+	/* Columns in a Sleuthkit 3.x and later bodyfile
 	 * MD5|name|inode|mode_as_string|UID|GID|size|atime|mtime|ctime|crtime
 	 */
 	fprintf(
@@ -5658,7 +5658,7 @@ int info_handle_bodyfile_i30_entry_fprint(
 		file_mode_string[ 5 ] = '-';
 		file_mode_string[ 8 ] = '-';
 	}
-	/* Colums in a Sleuthkit 3.x and later bodyfile
+	/* Columns in a Sleuthkit 3.x and later bodyfile
 	 * MD5|name|inode|mode_as_string|UID|GID|size|atime|mtime|ctime|crtime
 	 */
 	fprintf(
@@ -5994,7 +5994,7 @@ int info_handle_bodyfile_index_root_attribute_fprint(
 		file_mode_string[ 5 ] = '-';
 		file_mode_string[ 8 ] = '-';
 	}
-	/* Colums in a Sleuthkit 3.x and later bodyfile
+	/* Columns in a Sleuthkit 3.x and later bodyfile
 	 * MD5|name|inode|mode_as_string|UID|GID|size|atime|mtime|ctime|crtime
 	 */
 	fprintf(
@@ -6457,7 +6457,7 @@ int info_handle_bodyfile_file_entry_value_fprint(
 			 "\n" );
 		}
 	}
-	/* Colums in a Sleuthkit 3.x and later bodyfile
+	/* Columns in a Sleuthkit 3.x and later bodyfile
 	 * MD5|name|inode|mode_as_string|UID|GID|size|atime|mtime|ctime|crtime
 	 */
 	fprintf(

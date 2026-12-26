@@ -180,7 +180,7 @@ Format:
 * boot block
   - remove value restriction add sanity check
 * add support for attributes:
-  - logged utillity stream (LOGGED_UTILITY_STREAM) (partial)
+  - logged utility stream (LOGGED_UTILITY_STREAM) (partial)
 * pre NTFS 3.0 attribute types
   - volume version
 * filenames
