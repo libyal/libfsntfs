@@ -352,8 +352,257 @@ on_error:
 	return( 0 );
 }
 
-/* TODO: add tests for libfsntfs_mft_read_mft_entry
+/* Tests the libfsntfs_mft_read_list_data_mft_entries function
+ * Returns 1 if successful or 0 if not
  */
+int fsntfs_test_mft_read_list_data_mft_entries(
+     libfsntfs_mft_t *mft )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test regular case on empty MFT
+	 */
+	result = libfsntfs_mft_read_list_data_mft_entries(
+	          mft,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case: attribute_list_tree already set
+	 */
+	result = libfsntfs_mft_read_list_data_mft_entries(
+	          mft,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case: NULL mft
+	 */
+	result = libfsntfs_mft_read_list_data_mft_entries(
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_get_mft_entry_by_index and
+ * libfsntfs_mft_get_mft_entry_by_index_no_cache functions
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_get_mft_entry_by_index(
+     libfsntfs_mft_t *mft )
+{
+	libcerror_error_t *error         = NULL;
+	libfsntfs_mft_entry_t *mft_entry = NULL;
+	int result                       = 0;
+
+	/* Test error cases for get_mft_entry_by_index
+	 */
+	result = libfsntfs_mft_get_mft_entry_by_index(
+	          NULL,
+	          NULL,
+	          0,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index(
+	          mft,
+	          NULL,
+	          100,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index(
+	          mft,
+	          NULL,
+	          0,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index(
+	          mft,
+	          NULL,
+	          0,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases for get_mft_entry_by_index_no_cache
+	 */
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          NULL,
+	          NULL,
+	          0,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          mft,
+	          NULL,
+	          100,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          mft,
+	          NULL,
+	          0,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          mft,
+	          NULL,
+	          0,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
 
 /* Tests the libfsntfs_mft_get_number_of_entries function
  * Returns 1 if successful or 0 if not
@@ -518,11 +767,15 @@ int main(
 	 fsntfs_test_mft_get_number_of_entries,
 	 mft );
 
-	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index
-	 */
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_read_list_data_mft_entries",
+	 fsntfs_test_mft_read_list_data_mft_entries,
+	 mft );
 
-	/* TODO: add tests for libfsntfs_mft_get_mft_entry_by_index_no_cache
-	 */
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_get_mft_entry_by_index",
+	 fsntfs_test_mft_get_mft_entry_by_index,
+	 mft );
 
 	/* Clean up
 	 */
@@ -578,7 +831,7 @@ on_error:
 	{
 		libfsntfs_mft_free(
 		 &mft,
-		 &error );
+		 NULL );
 	}
 	if( io_handle != NULL )
 	{

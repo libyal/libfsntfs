@@ -631,6 +631,108 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_file_name_attribute_get_name_space function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_file_name_attribute_get_name_space(
+     libfsntfs_attribute_t *attribute )
+{
+	libcerror_error_t *error = NULL;
+	uint32_t type            = 0;
+	uint8_t name_space       = 0;
+	int result               = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_file_name_attribute_get_name_space(
+	          attribute,
+	          &name_space,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT8(
+	 "name_space",
+	 name_space,
+	 3 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_file_name_attribute_get_name_space(
+	          NULL,
+	          &name_space,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_file_name_attribute_get_name_space(
+	          attribute,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	type = ( (libfsntfs_internal_attribute_t *) attribute )->mft_attribute->type;
+
+	( (libfsntfs_internal_attribute_t *) attribute )->mft_attribute->type = 0;
+
+	result = libfsntfs_file_name_attribute_get_name_space(
+	          attribute,
+	          &name_space,
+	          &error );
+
+	( (libfsntfs_internal_attribute_t *) attribute )->mft_attribute->type = type;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libfsntfs_file_name_attribute_get_utf8_name_size function
  * Returns 1 if successful or 0 if not
  */
@@ -1259,6 +1361,11 @@ int main(
 	 attribute );
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_file_name_attribute_get_name_space",
+	 fsntfs_test_file_name_attribute_get_name_space,
+	 attribute );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
 	 "libfsntfs_file_name_attribute_get_utf8_name_size",
 	 fsntfs_test_file_name_attribute_get_utf8_name_size,
 	 attribute );
@@ -1349,13 +1456,13 @@ on_error:
 	{
 		libfsntfs_internal_attribute_free(
 		 (libfsntfs_internal_attribute_t **) &attribute,
-		 &error );
+		 NULL );
 	}
 	if( mft_attribute != NULL )
 	{
 		libfsntfs_mft_attribute_free(
 		 &mft_attribute,
-		 &error );
+		 NULL );
 	}
 	if( io_handle != NULL )
 	{

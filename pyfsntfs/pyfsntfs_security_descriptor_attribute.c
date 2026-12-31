@@ -163,12 +163,12 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
            pyfsntfs_attribute_t *pyfsntfs_attribute,
            PyObject *arguments PYFSNTFS_ATTRIBUTE_UNUSED )
 {
-	libcerror_error_t *error            = NULL;
-	PyObject *string_object             = NULL;
-	static char *function               = "pyfsntfs_security_descriptor_attribute_get_data";
+	libcerror_error_t *error             = NULL;
+	PyObject *string_object              = NULL;
+	static char *function                = "pyfsntfs_security_descriptor_attribute_get_data";
 	char *security_descriptor_data       = NULL;
 	size_t security_descriptor_data_size = 0;
-	int result                          = 0;
+	int result                           = 0;
 
 	PYFSNTFS_UNREFERENCED_PARAMETER( arguments )
 
@@ -209,7 +209,7 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 	                 security_descriptor_data_size );
 
 	security_descriptor_data = PyBytes_AsString(
-	                           string_object );
+	                            string_object );
 #else
 	/* Note that a size of 0 is not supported
 	 */
@@ -218,7 +218,7 @@ PyObject *pyfsntfs_security_descriptor_attribute_get_data(
 	                 security_descriptor_data_size );
 
 	security_descriptor_data = PyString_AsString(
-	                           string_object );
+	                            string_object );
 #endif
 	Py_BEGIN_ALLOW_THREADS
 

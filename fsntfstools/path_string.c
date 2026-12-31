@@ -103,7 +103,7 @@ int path_string_copy_hexadecimal_to_integer_32_bit(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 			 LIBCERROR_ARGUMENT_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %d.",
+			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %" PRIzu ".",
 			 function,
 			 character_value,
 			 string_index );

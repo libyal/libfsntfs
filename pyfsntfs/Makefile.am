@@ -45,8 +45,8 @@ pyfsntfs_la_SOURCES = \
 	pyfsntfs_security_descriptor_attribute.c pyfsntfs_security_descriptor_attribute.h \
 	pyfsntfs_standard_information_attribute.c pyfsntfs_standard_information_attribute.h \
 	pyfsntfs_string.c pyfsntfs_string.h \
-	pyfsntfs_usn_change_journal.c pyfsntfs_usn_change_journal.h \
 	pyfsntfs_unused.h \
+	pyfsntfs_usn_change_journal.c pyfsntfs_usn_change_journal.h \
 	pyfsntfs_volume.c pyfsntfs_volume.h \
 	pyfsntfs_volume_file_entries.c pyfsntfs_volume_file_entries.h \
 	pyfsntfs_volume_information_attribute.c pyfsntfs_volume_information_attribute.h \

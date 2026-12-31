@@ -210,6 +210,17 @@ int libfsntfs_cluster_block_stream_initialize_from_data_runs(
 
 		goto on_error;
 	}
+	if( valid_data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid valid data size value out of bounds.",
+		 function );
+
+		goto on_error;
+	}
 	if( libfsntfs_mft_attribute_get_data_flags(
 	     data_attribute,
 	     &attribute_data_flags,
@@ -422,6 +433,17 @@ int libfsntfs_cluster_block_stream_initialize_from_data_runs(
 				}
 				data_segment_offset += data_segment_size;
 			}
+			if( data_run->size > ( (size64_t) INT64_MAX - calculated_allocated_data_size ) )
+			{
+				libcerror_error_set(
+				 error,
+				 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+				 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+				 "%s: invalid allocated data size value out of bounds.",
+				 function );
+
+				goto on_error;
+			}
 			calculated_allocated_data_size += data_run->size;
 		}
 		attribute_index++;
@@ -452,6 +474,17 @@ int libfsntfs_cluster_block_stream_initialize_from_data_runs(
 		 function,
 		 calculated_allocated_data_size,
 		 stored_allocated_data_size );
+
+		goto on_error;
+	}
+	if( data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid data size value exceeds maximum.",
+		 function );
 
 		goto on_error;
 	}
@@ -518,6 +551,17 @@ int libfsntfs_cluster_block_stream_initialize_from_compressed_data_runs(
 
 		return( -1 );
 	}
+	if( data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_VALUE_EXCEEDS_MAXIMUM,
+		 "%s: invalid data size value exceeds maximum.",
+		 function );
+
+		return( -1 );
+	}
 	if( libfsntfs_mft_attribute_get_valid_data_size(
 	     data_attribute,
 	     &valid_data_size,
@@ -528,6 +572,17 @@ int libfsntfs_cluster_block_stream_initialize_from_compressed_data_runs(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve valid data size.",
+		 function );
+
+		goto on_error;
+	}
+	if( valid_data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid valid data size value out of bounds.",
 		 function );
 
 		goto on_error;
@@ -676,6 +731,17 @@ int libfsntfs_cluster_block_stream_initialize_from_compressed_stream(
 
 		goto on_error;
 	}
+	if( data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid data size value out of bounds.",
+		 function );
+
+		goto on_error;
+	}
 	if( libfsntfs_mft_attribute_get_valid_data_size(
 	     data_attribute,
 	     &valid_data_size,
@@ -686,6 +752,17 @@ int libfsntfs_cluster_block_stream_initialize_from_compressed_stream(
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
 		 "%s: unable to retrieve valid data size.",
+		 function );
+
+		goto on_error;
+	}
+	if( valid_data_size > (size64_t) INT64_MAX )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid valid data size value out of bounds.",
 		 function );
 
 		goto on_error;
@@ -902,7 +979,7 @@ int libfsntfs_cluster_block_stream_initialize(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
-			 "%s: unuspported data size value out of bounds.",
+			 "%s: unsupported data size value out of bounds.",
 			 function );
 
 			goto on_error;

@@ -596,7 +596,7 @@ int libfsntfs_mft_get_mft_entry_by_index(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read MFT entry: %d attributes.",
+		 "%s: unable to read MFT entry: %" PRIu64 " attributes.",
 		 function,
 		 mft_entry_index );
 
@@ -685,7 +685,7 @@ int libfsntfs_mft_get_mft_entry_by_index_no_cache(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_IO,
 		 LIBCERROR_IO_ERROR_READ_FAILED,
-		 "%s: unable to read MFT entry: %d attributes.",
+		 "%s: unable to read MFT entry: %" PRIu64 " attributes.",
 		 function,
 		 mft_entry_index );
 

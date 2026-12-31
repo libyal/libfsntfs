@@ -818,6 +818,15 @@ int fsntfs_test_security_descriptor_index_build_test_data(
 
 	value_offset += fsntfs_test_security_descriptor_index_write_sii_value(
 	                 &( mft_entry_data[ value_offset ] ),
+	                 0x55667788UL,
+	                 260,
+	                 0x8000000000000000ULL,
+	                 120,
+	                 0,
+	                 0 );
+
+	value_offset += fsntfs_test_security_descriptor_index_write_sii_value(
+	                 &( mft_entry_data[ value_offset ] ),
 	                 0,
 	                 0,
 	                 0,
@@ -1397,6 +1406,27 @@ int fsntfs_test_security_descriptor_index_read_and_get_entry(
 	libcerror_error_free(
 	 &error );
 
+	/* Test lookup for identifier 260 with data_offset > INT64_MAX
+	 */
+	result = libfsntfs_security_descriptor_index_get_entry_by_identifier(
+	          security_descriptor_index,
+	          file_io_handle,
+	          260,
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test error cases for get_entry_by_identifier and get_entry_from_index_node_by_identifier
 	 */
 	result = libfsntfs_security_descriptor_index_get_entry_by_identifier(
@@ -1764,6 +1794,486 @@ on_error:
 	return( 0 );
 }
 
+/* Tests reading from a large multi-segment $SDS stream at offsets where
+ * number_of_segments * offset would overflow signed off64_t
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_security_descriptor_index_large_sds_offset(
+     void )
+{
+	uint8_t disk_data[ 16384 ];
+	uint8_t mft_entry_data[ 1024 ];
+	uint8_t sds_attribute_data[ 80 ];
+
+	libbfio_handle_t *file_io_handle                                   = NULL;
+	libcerror_error_t *error                                           = NULL;
+	libfsntfs_io_handle_t *io_handle                                   = NULL;
+	libfsntfs_mft_attribute_t *data_attribute                          = NULL;
+	libfsntfs_mft_entry_t *mft_entry                                   = NULL;
+	libfsntfs_security_descriptor_index_t *security_descriptor_index   = NULL;
+	libfsntfs_security_descriptor_values_t *security_descriptor_values = NULL;
+	void *memset_result                                                = NULL;
+	size_t attr_offset                                                 = 0;
+	size_t node_offset                                                 = 0;
+	size_t value_offset                                                = 0;
+	int result                                                         = 0;
+
+	/* Build a 2-segment $SDS stream (4096-byte run + sparse tail up to 0x5000000000000000)
+	 */
+	fsntfs_test_security_descriptor_index_build_test_data(
+	 disk_data,
+	 mft_entry_data,
+	 sds_attribute_data,
+	 0,
+	 16 );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( sds_attribute_data[ 48 ] ),
+	 (uint64_t) 0x5000000000000000ULL );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( sds_attribute_data[ 56 ] ),
+	 (uint64_t) 4096 );
+
+	/* Rebuild MFT entry with SII entries at large offsets
+	 */
+	memset_result = memory_set(
+	                 mft_entry_data,
+	                 0,
+	                 1024 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	memset_result = memory_copy(
+	                 mft_entry_data,
+	                 "FILE",
+	                 4 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 4 ] ),
+	 48 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 6 ] ),
+	 3 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 16 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 18 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 20 ] ),
+	 56 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 22 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ 28 ] ),
+	 1024 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ 44 ] ),
+	 9 );
+
+	attr_offset  = 56;
+	node_offset  = attr_offset + 32 + 16;
+	value_offset = node_offset + 16;
+
+	/* id 300: offset = 4918494846933117440 (2 * offset > INT64_MAX)
+	 */
+	value_offset += fsntfs_test_security_descriptor_index_write_sii_value(
+	                 &( mft_entry_data[ value_offset ] ),
+	                 0x11223344UL,
+	                 300,
+	                 (uint64_t) 4918494846933117440ULL,
+	                 120,
+	                 0,
+	                 0 );
+
+	/* id 301: offset + data_size > INT64_MAX
+	 */
+	value_offset += fsntfs_test_security_descriptor_index_write_sii_value(
+	                 &( mft_entry_data[ value_offset ] ),
+	                 0x22334455UL,
+	                 301,
+	                 (uint64_t) INT64_MAX - 10,
+	                 120,
+	                 0,
+	                 0 );
+
+	value_offset += fsntfs_test_security_descriptor_index_write_sii_value(
+	                 &( mft_entry_data[ value_offset ] ),
+	                 0,
+	                 0,
+	                 0,
+	                 0,
+	                 LIBFSNTFS_INDEX_VALUE_FLAG_IS_LAST,
+	                 0 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ node_offset + 0 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ node_offset + 4 ] ),
+	 (uint32_t) ( value_offset - node_offset ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ node_offset + 8 ] ),
+	 (uint32_t) ( value_offset - node_offset ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ node_offset + 12 ] ),
+	 0 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 32 ] ),
+	 0 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 36 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 40 ] ),
+	 4096 );
+	mft_entry_data[ attr_offset + 44 ] = 1;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_INDEX_ROOT );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 4 ] ),
+	 (uint32_t) ( value_offset - attr_offset ) );
+	mft_entry_data[ attr_offset + 8 ] = 0;
+	mft_entry_data[ attr_offset + 9 ] = 4;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ attr_offset + 10 ] ),
+	 24 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ attr_offset + 14 ] ),
+	 2 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset + 16 ] ),
+	 (uint32_t) ( value_offset - ( attr_offset + 32 ) ) );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ attr_offset + 20 ] ),
+	 32 );
+	mft_entry_data[ attr_offset + 24 ] = '$';
+	mft_entry_data[ attr_offset + 26 ] = 'S';
+	mft_entry_data[ attr_offset + 28 ] = 'I';
+	mft_entry_data[ attr_offset + 30 ] = 'I';
+
+	attr_offset = value_offset;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ attr_offset ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_END_OF_ATTRIBUTES );
+	attr_offset += 8;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( mft_entry_data[ 24 ] ),
+	 (uint32_t) attr_offset );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 48 ] ),
+	 0x0002 );
+	mft_entry_data[ 50 ] = mft_entry_data[ 510 ];
+	mft_entry_data[ 51 ] = mft_entry_data[ 511 ];
+	mft_entry_data[ 52 ] = mft_entry_data[ 1022 ];
+	mft_entry_data[ 53 ] = mft_entry_data[ 1023 ];
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 510 ] ),
+	 0x0002 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( mft_entry_data[ 1022 ] ),
+	 0x0002 );
+
+	result = libbfio_memory_range_initialize(
+	          &file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_memory_range_set(
+	          file_io_handle,
+	          disk_data,
+	          16384,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_OPEN_READ,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->bytes_per_sector   = 512;
+	io_handle->cluster_block_size = 4096;
+	io_handle->mft_entry_size     = 1024;
+	io_handle->index_entry_size   = 4096;
+
+	result = libfsntfs_mft_attribute_initialize(
+	          &data_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_read_data(
+	          data_attribute,
+	          io_handle,
+	          sds_attribute_data,
+	          80,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_entry_initialize(
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_entry_read_data(
+	          mft_entry,
+	          mft_entry_data,
+	          1024,
+	          9,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_entry_read_attributes_data(
+	          mft_entry,
+	          io_handle,
+	          mft_entry_data,
+	          1024,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_security_descriptor_index_initialize(
+	          &security_descriptor_index,
+	          io_handle,
+	          file_io_handle,
+	          data_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_security_descriptor_index_read_sii_index(
+	          security_descriptor_index,
+	          io_handle,
+	          file_io_handle,
+	          mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Lookup id 300 at offset 4918494846933117440: must not trigger signed overflow
+	 */
+	result = libfsntfs_security_descriptor_index_get_entry_by_identifier(
+	          security_descriptor_index,
+	          file_io_handle,
+	          300,
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "security_descriptor_values",
+	 security_descriptor_values );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_security_descriptor_values_free(
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "security_descriptor_values",
+	 security_descriptor_values );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Lookup id 301 where data_offset + data_size > INT64_MAX
+	 */
+	result = libfsntfs_security_descriptor_index_get_entry_by_identifier(
+	          security_descriptor_index,
+	          file_io_handle,
+	          301,
+	          &security_descriptor_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "security_descriptor_values",
+	 security_descriptor_values );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_security_descriptor_index_free(
+	          &security_descriptor_index,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_entry_free(
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_free(
+	          &data_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libbfio_handle_close(
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( security_descriptor_values != NULL )
+	{
+		libfsntfs_security_descriptor_values_free(
+		 &security_descriptor_values,
+		 NULL );
+	}
+	if( security_descriptor_index != NULL )
+	{
+		libfsntfs_security_descriptor_index_free(
+		 &security_descriptor_index,
+		 NULL );
+	}
+	if( mft_entry != NULL )
+	{
+		libfsntfs_mft_entry_free(
+		 &mft_entry,
+		 NULL );
+	}
+	if( data_attribute != NULL )
+	{
+		libfsntfs_mft_attribute_free(
+		 &data_attribute,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1794,6 +2304,10 @@ int main(
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_security_descriptor_index_read_sii_index",
 	 fsntfs_test_security_descriptor_index_read_and_get_entry );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_security_descriptor_index_large_sds_offset",
+	 fsntfs_test_security_descriptor_index_large_sds_offset );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 

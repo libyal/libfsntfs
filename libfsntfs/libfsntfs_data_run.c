@@ -197,7 +197,7 @@ int libfsntfs_data_run_clone(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
-		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
 		 "%s: unable to copy source data run to destination.",
 		 function );
 
@@ -259,6 +259,17 @@ ssize_t libfsntfs_data_run_read_data(
 
 		return( -1 );
 	}
+	if( io_handle->cluster_block_size == 0 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid IO handle - cluster block size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	if( data == NULL )
 	{
 		libcerror_error_set(
@@ -282,9 +293,32 @@ ssize_t libfsntfs_data_run_read_data(
 
 		return( -1 );
 	}
-	value_size_tuple   = data[ 0 ];
+	value_size_tuple            = data[ 0 ];
 	number_of_blocks_value_size = value_size_tuple & 0x0f;
 	cluster_block_value_size    = ( value_size_tuple >> 4 ) & 0x0f;
+
+	if( number_of_blocks_value_size > 8 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid number of blocks value size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
+	if( cluster_block_value_size > 8 )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid cluster block value size value out of bounds.",
+		 function );
+
+		return( -1 );
+	}
 	data_run_data_size          = 1 + number_of_blocks_value_size + cluster_block_value_size;
 
 	if( data_run_data_size > data_size )
@@ -385,6 +419,17 @@ ssize_t libfsntfs_data_run_read_data(
 		data_run->cluster_block_number = last_cluster_block_number + cluster_block_number;
 		data_run->start_offset         = (off64_t) ( data_run->cluster_block_number * io_handle->cluster_block_size );
 		data_run->range_flags          = 0;
+	}
+	if( number_of_cluster_blocks > ( (uint64_t) INT64_MAX / io_handle->cluster_block_size ) )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+		 "%s: invalid number of cluster blocks value out of bounds.",
+		 function );
+
+		return( -1 );
 	}
 	data_run->size = (size64_t) ( number_of_cluster_blocks * io_handle->cluster_block_size );
 

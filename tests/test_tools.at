@@ -321,7 +321,7 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_bodyfile tools_digest_hash tools_info_handle tools_mount_path_string tools_output tools_path_string tools_signal])
+  [tools_bodyfile tools_digest_hash tools_getopt tools_info_handle tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_mount_path_string tools_output tools_path_string tools_signal])
 
 RUN_TEST_FSNTFSTOOL_AND_COMPARE_STDOUT(
   [fsntfsinfo],
@@ -356,3 +356,73 @@ RUN_TEST_FSNTFSTOOL_AND_COMPARE_BODYFILE(
   [fsntfsinfo],
   [fsntfsinfo_bodyfile_mft],
   test_inputs_fsntfsinfo_bodyfile_mft)
+
+AT_SETUP([fsntfsinfo with -h])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo with -V])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo with invalid option -Z])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -Z], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo without input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo with nonexistent input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -v -d -H -o 0 /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo with invalid offset])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -o invalid /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsinfo with -E and -F and -U and -B options])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -E all /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -E 5 /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -F /test.txt /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -U /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsinfo -B /nonexistent/dir/bodyfile /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount with -h])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount with -V])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount with invalid option -Z])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -Z], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount without input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount without mount point])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -v -o 0 /nonexistent/ntfs.raw], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([fsntfsmount with invalid offset and nonexistent input])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -o invalid /nonexistent/ntfs.raw /tmp], [1], [ignore], [ignore])
+AT_CHECK([ath_fn_run_fsntfstools_binary fsntfsmount -o 0 /nonexistent/ntfs.raw /tmp], [1], [ignore], [ignore])
+AT_CLEANUP

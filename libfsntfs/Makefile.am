@@ -111,8 +111,8 @@ libfsntfs_la_SOURCES = \
 	libfsntfs_standard_information_attribute.c libfsntfs_standard_information_attribute.h \
 	libfsntfs_standard_information_values.c libfsntfs_standard_information_values.h \
 	libfsntfs_support.c libfsntfs_support.h \
-	libfsntfs_types.h \
 	libfsntfs_txf_data_values.c libfsntfs_txf_data_values.h \
+	libfsntfs_types.h \
 	libfsntfs_unused.h \
 	libfsntfs_usn_change_journal.c libfsntfs_usn_change_journal.h \
 	libfsntfs_volume.c libfsntfs_volume.h \

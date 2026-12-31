@@ -245,12 +245,13 @@ void fsntfstools_getopt_wrapped_fprint(
 
 				break;
 			}
-			if( word_offset <= line_offset )
+			next_word_offset++;
+
+			if( ( ( next_word_offset - line_offset ) > (size_t) maximum_line_length )
+			 && ( word_offset > line_offset ) )
 			{
 				break;
 			}
-			next_word_offset++;
-
 			word_offset = next_word_offset;
 		}
 		line_length = word_offset - line_offset;

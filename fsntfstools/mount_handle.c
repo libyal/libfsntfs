@@ -137,7 +137,7 @@ int mount_handle_system_string_copy_from_64_bit_in_decimal(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %d.",
+			 "%s: unsupported character value: %" PRIc_SYSTEM " at index: %" PRIzu ".",
 			 function,
 			 string[ string_index ],
 			 string_index );
@@ -699,7 +699,7 @@ int mount_handle_get_file_entry_by_path(
 	{
 		path_length--;
 	}
-	path_index = path_length;
+	path_index = path_length - 1;
 
 	while( path_index > 0 )
 	{
