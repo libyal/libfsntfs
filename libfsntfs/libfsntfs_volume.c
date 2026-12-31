@@ -2967,7 +2967,7 @@ int libfsntfs_internal_volume_get_mft_and_directory_entry_by_utf8_path(
 			     internal_volume->io_handle,
 			     internal_volume->file_io_handle,
 			     *mft_entry,
-			     0,
+			     LIBFSNTFS_FILE_ENTRY_FLAGS_LOOKUP_ONLY,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
@@ -3429,7 +3429,7 @@ int libfsntfs_internal_volume_get_mft_and_directory_entry_by_utf16_path(
 			     internal_volume->io_handle,
 			     internal_volume->file_io_handle,
 			     *mft_entry,
-			     0,
+			     LIBFSNTFS_FILE_ENTRY_FLAGS_LOOKUP_ONLY,
 			     error ) != 1 )
 			{
 				libcerror_error_set(
