@@ -43,6 +43,19 @@
 #include "../libfsntfs/libfsntfs_io_handle.h"
 #include "../libfsntfs/libfsntfs_mft_entry.h"
 
+/* An index node with a branch node value that contains the name "b"
+ */
+uint8_t fsntfs_test_directory_entries_tree_branch_node_data1[ 136 ] = {
+	0x10, 0x00, 0x00, 0x00, 0x88, 0x00, 0x00, 0x00, 0x88, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+	0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x60, 0x00, 0x44, 0x00, 0x01, 0x00, 0x00, 0x00,
+	0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x01, 0x00, 0x62, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00,
+	0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
 #if defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT )
 
 /* Tests the libfsntfs_directory_entries_tree_initialize function
@@ -1526,6 +1539,281 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_directory_entries_tree_get_entry_by_utf8_name and
+ * libfsntfs_directory_entries_tree_get_entry_by_utf16_name functions
+ * with a name that is stored in a branch node value
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_directory_entries_tree_get_entry_by_name_in_branch_node(
+     void )
+{
+	uint8_t utf8_name[ 2 ]                                     = { 'b', 0 };
+	uint16_t utf16_name[ 2 ]                                   = { 'b', 0 };
+	libcerror_error_t *error                                   = NULL;
+	libfsntfs_directory_entries_tree_t *directory_entries_tree = NULL;
+	libfsntfs_directory_entry_t *directory_entry               = NULL;
+	libfsntfs_io_handle_t *io_handle                           = NULL;
+	int result                                                 = 0;
+
+	/* Initialize test
+	 */
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_directory_entries_tree_initialize(
+	          &directory_entries_tree,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entries_tree",
+	 directory_entries_tree );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_index_initialize(
+	          &( directory_entries_tree->i30_index ),
+	          io_handle,
+	          (uint8_t *) "$I30",
+	          5,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_index_node_initialize(
+	          &( directory_entries_tree->i30_index->root_node ),
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_index_node_read_header(
+	          directory_entries_tree->i30_index->root_node,
+	          fsntfs_test_directory_entries_tree_branch_node_data1,
+	          136,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_index_node_read_values(
+	          directory_entries_tree->i30_index->root_node,
+	          0,
+	          fsntfs_test_directory_entries_tree_branch_node_data1,
+	          136,
+	          16,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
+	          directory_entries_tree,
+	          NULL,
+	          utf8_name,
+	          1,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "directory_entry->file_reference",
+	 directory_entry->file_reference,
+	 (uint64_t) 0x0001000000000040UL );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry->file_name_values",
+	 directory_entry->file_name_values );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
+	          directory_entries_tree,
+	          NULL,
+	          utf16_name,
+	          1,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "directory_entry->file_reference",
+	 directory_entry->file_reference,
+	 (uint64_t) 0x0001000000000040UL );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry->file_name_values",
+	 directory_entry->file_name_values );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_directory_entries_tree_free(
+	          &directory_entries_tree,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "directory_entries_tree",
+	 directory_entries_tree );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "io_handle",
+	 io_handle );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( directory_entry != NULL )
+	{
+		libfsntfs_directory_entry_free(
+		 &directory_entry,
+		 NULL );
+	}
+	if( directory_entries_tree != NULL )
+	{
+		libfsntfs_directory_entries_tree_free(
+		 &directory_entries_tree,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -1623,6 +1911,10 @@ int main(
 	 "libfsntfs_directory_entries_tree_get_entry_by_utf16_name",
 	 fsntfs_test_directory_entries_tree_get_entry_by_utf16_name,
 	 directory_entries_tree );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_directory_entries_tree_get_entry_by_name_in_branch_node",
+	 fsntfs_test_directory_entries_tree_get_entry_by_name_in_branch_node );
 
 	/* TODO add tests for libfsntfs_directory_entries_tree_read_element_data
 	 */
