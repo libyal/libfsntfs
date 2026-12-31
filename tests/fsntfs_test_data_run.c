@@ -275,12 +275,283 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_data_run_clone function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_data_run_clone(
+     void )
+{
+	libcerror_error_t *error                = NULL;
+	libfsntfs_data_run_t *destination_run   = NULL;
+	libfsntfs_data_run_t *source_run        = NULL;
+	int result                              = 0;
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests         = 1;
+	int test_number                         = 0;
+#endif
+
+	/* Initialize test
+	 */
+	result = libfsntfs_data_run_initialize(
+	          &source_run,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "source_run",
+	 source_run );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	source_run->cluster_block_number = 55;
+	source_run->start_offset         = 225280;
+	source_run->size                 = 8192;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_data_run_clone(
+	          &destination_run,
+	          source_run,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_run",
+	 destination_run );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "destination_run->cluster_block_number",
+	 destination_run->cluster_block_number,
+	 (uint64_t) 55 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_data_run_free(
+	          &destination_run,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "destination_run",
+	 destination_run );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_data_run_clone(
+	          &destination_run,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "destination_run",
+	 destination_run );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_data_run_clone(
+	          NULL,
+	          source_run,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	destination_run = (libfsntfs_data_run_t *) 0x12345678UL;
+
+	result = libfsntfs_data_run_clone(
+	          &destination_run,
+	          source_run,
+	          &error );
+
+	destination_run = NULL;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsntfs_data_run_clone with malloc failing
+		 */
+		fsntfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsntfs_data_run_clone(
+		          &destination_run,
+		          source_run,
+		          &error );
+
+		if( fsntfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsntfs_test_malloc_attempts_before_fail = -1;
+
+			if( destination_run != NULL )
+			{
+				libfsntfs_data_run_free(
+				 &destination_run,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "destination_run",
+			 destination_run );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	/* Test libfsntfs_data_run_clone with memcpy failing
+	 */
+	fsntfs_test_memcpy_attempts_before_fail = 0;
+
+	result = libfsntfs_data_run_clone(
+	          &destination_run,
+	          source_run,
+	          &error );
+
+	if( fsntfs_test_memcpy_attempts_before_fail != -1 )
+	{
+		fsntfs_test_memcpy_attempts_before_fail = -1;
+
+		if( destination_run != NULL )
+		{
+			libfsntfs_data_run_free(
+			 &destination_run,
+			 NULL );
+		}
+	}
+	else
+	{
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSNTFS_TEST_ASSERT_IS_NULL(
+		 "destination_run",
+		 destination_run );
+
+		FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libfsntfs_data_run_free(
+	          &source_run,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "source_run",
+	 source_run );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( destination_run != NULL )
+	{
+		libfsntfs_data_run_free(
+		 &destination_run,
+		 NULL );
+	}
+	if( source_run != NULL )
+	{
+		libfsntfs_data_run_free(
+		 &source_run,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* Tests the libfsntfs_data_run_read_data function
  * Returns 1 if successful or 0 if not
  */
 int fsntfs_test_data_run_read_data(
      void )
 {
+	uint8_t bad_run_data[ 20 ];
+
 	libcerror_error_t *error         = NULL;
 	libfsntfs_data_run_t *data_run   = NULL;
 	libfsntfs_io_handle_t *io_handle = NULL;
@@ -540,6 +811,172 @@ int fsntfs_test_data_run_read_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error case where data size is too small for data run
+	 */
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              fsntfs_test_data_run_data1,
+	              1,
+	              0,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where cluster block size is 0
+	 */
+	io_handle->cluster_block_size = 0;
+
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              fsntfs_test_data_run_data1,
+	              6,
+	              0,
+	              &error );
+
+	io_handle->cluster_block_size = 4096;
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where number of blocks value size > 8
+	 */
+	bad_run_data[ 0 ] = 0x19;
+	bad_run_data[ 1 ] = 0x01;
+	bad_run_data[ 2 ] = 0x00;
+	bad_run_data[ 3 ] = 0x00;
+	bad_run_data[ 4 ] = 0x00;
+	bad_run_data[ 5 ] = 0x00;
+	bad_run_data[ 6 ] = 0x00;
+	bad_run_data[ 7 ] = 0x00;
+	bad_run_data[ 8 ] = 0x00;
+	bad_run_data[ 9 ] = 0x00;
+	bad_run_data[ 10 ] = 0x01;
+
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              bad_run_data,
+	              20,
+	              0,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where cluster block value size > 8
+	 */
+	bad_run_data[ 0 ] = 0x91;
+
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              bad_run_data,
+	              20,
+	              0,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where number of cluster blocks overflows INT64_MAX
+	 */
+	bad_run_data[ 0 ] = 0x08;
+	bad_run_data[ 1 ] = 0xff;
+	bad_run_data[ 2 ] = 0xff;
+	bad_run_data[ 3 ] = 0xff;
+	bad_run_data[ 4 ] = 0xff;
+	bad_run_data[ 5 ] = 0xff;
+	bad_run_data[ 6 ] = 0xff;
+	bad_run_data[ 7 ] = 0xff;
+	bad_run_data[ 8 ] = 0x7f;
+
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              bad_run_data,
+	              20,
+	              0,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test negative relative cluster offset
+	 */
+	bad_run_data[ 0 ] = 0x11;
+	bad_run_data[ 1 ] = 0x01;
+	bad_run_data[ 2 ] = 0xff;
+
+	read_count = libfsntfs_data_run_read_data(
+	              data_run,
+	              io_handle,
+	              bad_run_data,
+	              3,
+	              10,
+	              &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) 3 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_UINT64(
+	 "data_run->cluster_block_number",
+	 data_run->cluster_block_number,
+	 (uint64_t) 9 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Clean up
 	 */
 	result = libfsntfs_data_run_free(
@@ -625,6 +1062,10 @@ int main(
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_data_run_free",
 	 fsntfs_test_data_run_free );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_data_run_clone",
+	 fsntfs_test_data_run_clone );
 
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_data_run_read_data",

@@ -68,6 +68,17 @@ int fsntfs_test_build_synthetic_ntfs_volume(
      uint8_t *volume_data,
      size_t volume_data_size );
 
+#if defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+int fsntfs_test_create_temp_file(
+     char *filename,
+     size_t filename_size,
+     const uint8_t *data,
+     size_t data_size,
+     libcerror_error_t **error );
+
+#endif /* defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 #if defined( __cplusplus )
 }
 #endif

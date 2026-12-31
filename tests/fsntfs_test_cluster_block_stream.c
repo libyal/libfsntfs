@@ -490,6 +490,85 @@ int fsntfs_test_cluster_block_stream_initialize_from_data_runs(
 	}
 #endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
 
+	/* Test error case where data_size exceeds INT64_MAX
+	 */
+	result = libfsntfs_cluster_block_stream_initialize_from_data_runs(
+	          &cluster_block_stream,
+	          io_handle,
+	          mft_attribute,
+	          (size64_t) INT64_MAX + 1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "cluster_block_stream",
+	 cluster_block_stream );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test large sparse stream and large offset without signed integer overflow
+	 */
+	result = libfsntfs_cluster_block_stream_initialize_from_data_runs(
+	          &cluster_block_stream,
+	          io_handle,
+	          mft_attribute,
+	          (size64_t) 5000000000000000000ULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "cluster_block_stream",
+	 cluster_block_stream );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_seek_offset(
+	          cluster_block_stream,
+	          (off64_t) 4918494846933117440LL,
+	          SEEK_SET,
+	          &error ) != -1 ? 1 : -1;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfdata_stream_free(
+	          &cluster_block_stream,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "cluster_block_stream",
+	 cluster_block_stream );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Clean up
 	 */
 	result = libfsntfs_mft_attribute_free(
@@ -714,6 +793,29 @@ int fsntfs_test_cluster_block_stream_initialize_from_compressed_data_runs(
 	 "result",
 	 result,
 	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_cluster_block_stream_initialize_from_compressed_data_runs(
+	          &cluster_block_stream,
+	          io_handle,
+	          mft_attribute,
+	          (size64_t) INT64_MAX + 1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "cluster_block_stream",
+	 cluster_block_stream );
 
 	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
 	 "error",

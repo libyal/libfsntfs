@@ -233,7 +233,7 @@ int libfsntfs_mft_attribute_clone(
 		libcerror_error_set(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_MEMORY,
-		 LIBCERROR_MEMORY_ERROR_SET_FAILED,
+		 LIBCERROR_MEMORY_ERROR_COPY_FAILED,
 		 "%s: unable to copy source MFT attribute to destination.",
 		 function );
 
@@ -845,6 +845,28 @@ int libfsntfs_mft_attribute_read_data(
 
 		data_offset += sizeof( fsntfs_mft_attribute_non_resident_t );
 
+		if( mft_attribute->allocated_data_size > (size64_t) INT64_MAX )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: allocated data size value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
+		if( mft_attribute->data_size > (size64_t) INT64_MAX )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: data size value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
 		if( mft_attribute->valid_data_size > mft_attribute->data_size )
 		{
 			libcerror_error_set(

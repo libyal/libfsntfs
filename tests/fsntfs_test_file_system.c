@@ -20,7 +20,9 @@
  */
 
 #include <common.h>
+#include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -35,9 +37,14 @@
 #include "fsntfs_test_memory.h"
 #include "fsntfs_test_unused.h"
 
+#include "../libfsntfs/libfsntfs_bitmap_values.h"
 #include "../libfsntfs/libfsntfs_definitions.h"
+#include "../libfsntfs/libfsntfs_directory_entries_tree.h"
+#include "../libfsntfs/libfsntfs_directory_entry.h"
 #include "../libfsntfs/libfsntfs_file_system.h"
 #include "../libfsntfs/libfsntfs_io_handle.h"
+#include "../libfsntfs/libfsntfs_mft.h"
+#include "../libfsntfs/libfsntfs_mft_attribute.h"
 #include "../libfsntfs/libfsntfs_mft_entry.h"
 #include "../libfsntfs/libfsntfs_path_hint.h"
 #include "../libfsntfs/libfsntfs_security_descriptor_values.h"
@@ -2001,6 +2008,1505 @@ on_error:
 	return( 0 );
 }
 
+/* Tests MFT attribute list reading and non-resident bitmap reading
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_file_system_attribute_list_and_bitmap(
+     void )
+{
+	uint8_t volume_data[ 32768 ];
+	uint8_t bitmap_attr_data[ 72 ];
+
+	libbfio_handle_t *file_io_handle         = NULL;
+	libcerror_error_t *error                 = NULL;
+	libfsntfs_bitmap_values_t *bitmap_values = NULL;
+	libfsntfs_file_system_t *file_system     = NULL;
+	libfsntfs_io_handle_t *io_handle         = NULL;
+	libfsntfs_mft_attribute_t *mft_attribute = NULL;
+	libfsntfs_mft_entry_t *mft_entry         = NULL;
+	uint8_t *entry_data                      = NULL;
+	void *memset_result                      = NULL;
+	int number_of_attributes                 = 0;
+	int result                               = 0;
+
+	/* Build synthetic NTFS volume
+	 */
+	result = fsntfs_test_build_synthetic_ntfs_volume(
+	          volume_data,
+	          32768 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Craft extension MFT entry 4 (at offset 4096 + 4*1024) referencing base MFT entry 10 (seq 1)
+	 */
+	entry_data = &( volume_data[ 4096 + ( 4 * 1024 ) ] );
+
+	memset_result = memory_set(
+	                 entry_data,
+	                 0,
+	                 1024 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	entry_data[ 0 ] = 'F';
+	entry_data[ 1 ] = 'I';
+	entry_data[ 2 ] = 'L';
+	entry_data[ 3 ] = 'E';
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 4 ] ),
+	 48 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 6 ] ),
+	 3 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 16 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 18 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 20 ] ),
+	 56 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 22 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 24 ] ),
+	 56 + 32 + 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 28 ] ),
+	 1024 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ 32 ] ),
+	 ( (uint64_t) 1 << 48 ) | 10 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 44 ] ),
+	 4 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 48 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 510 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 1022 ] ),
+	 0x0001 );
+
+	/* Add resident $DATA attribute (32 bytes) to extension entry 4
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_DATA );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 4 ] ),
+	 32 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 16 ] ),
+	 4 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 56 + 20 ] ),
+	 24 );
+	entry_data[ 56 + 24 ] = 'A';
+	entry_data[ 56 + 25 ] = 'B';
+	entry_data[ 56 + 26 ] = 'C';
+	entry_data[ 56 + 27 ] = 'D';
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 32 ] ),
+	 0xffffffffUL );
+
+	/* Craft base MFT entry 10 (at offset 4096 + 10*1024) with resident $ATTRIBUTE_LIST
+	 * referencing entry 10 (self), entry 4 (matching base_ref), and entry 8 (mismatching base_ref)
+	 */
+	entry_data = &( volume_data[ 4096 + ( 10 * 1024 ) ] );
+
+	memset_result = memory_set(
+	                 entry_data,
+	                 0,
+	                 1024 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	entry_data[ 0 ] = 'F';
+	entry_data[ 1 ] = 'I';
+	entry_data[ 2 ] = 'L';
+	entry_data[ 3 ] = 'E';
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 4 ] ),
+	 48 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 6 ] ),
+	 3 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 16 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 18 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 20 ] ),
+	 56 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 22 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 24 ] ),
+	 56 + 24 + ( 3 * 32 ) + 8 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 28 ] ),
+	 1024 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 44 ] ),
+	 10 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 48 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 510 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 1022 ] ),
+	 0x0001 );
+
+	/* Resident $ATTRIBUTE_LIST (0x20), total size = 24 + 96 = 120 bytes
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_ATTRIBUTE_LIST );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 4 ] ),
+	 24 + 96 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 16 ] ),
+	 96 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 56 + 20 ] ),
+	 24 );
+
+	/* Entry 0 in attribute list: self reference (MFT entry 10)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 80 + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_ATTRIBUTE_LIST );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 80 + 4 ] ),
+	 32 );
+	entry_data[ 80 + 7 ] = 26;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ 80 + 16 ] ),
+	 ( (uint64_t) 1 << 48 ) | 10 );
+
+	/* Entry 1 in attribute list: extension entry 4
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 112 + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_DATA );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 112 + 4 ] ),
+	 32 );
+	entry_data[ 112 + 7 ] = 26;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ 112 + 16 ] ),
+	 ( (uint64_t) 1 << 48 ) | 4 );
+
+	/* Entry 2 in attribute list: mismatching base record (entry 8)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 144 + 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_DATA );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 144 + 4 ] ),
+	 32 );
+	entry_data[ 144 + 7 ] = 26;
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ 144 + 16 ] ),
+	 ( (uint64_t) 1 << 48 ) | 8 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 56 + 120 ] ),
+	 0xffffffffUL );
+
+	/* Open synthetic volume and read MFT
+	 */
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->cluster_block_size = 4096;
+	io_handle->mft_entry_size     = 1024;
+	io_handle->index_entry_size   = 4096;
+
+	result = fsntfs_test_open_file_io_handle(
+	          &file_io_handle,
+	          volume_data,
+	          32768,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_read_mft(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Retrieve MFT entry 10: triggers read_attribute_list + read_attribute_list_data_mft_entries
+	 */
+	result = libfsntfs_file_system_get_mft_entry_by_index(
+	          file_system,
+	          file_io_handle,
+	          10,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "mft_entry",
+	 mft_entry );
+
+	result = libfsntfs_mft_entry_get_number_of_attributes(
+	          mft_entry,
+	          &number_of_attributes,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_attributes",
+	 number_of_attributes,
+	 2 );
+
+	/* Test error cases on attribute list helpers
+	 */
+	result = libfsntfs_mft_entry_read_attribute_list(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_entry_read_attribute_list(
+	          mft_entry,
+	          io_handle,
+	          file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_entry_read_attribute_list_data_mft_entries(
+	          NULL,
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_entry_read_attribute_list_data_mft_entry_by_index(
+	          NULL,
+	          io_handle,
+	          file_io_handle,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Cached mft_entry is owned by file_system->mft; do not free it here
+	 */
+	mft_entry = NULL;
+
+	/* Test libfsntfs_mft_get_mft_entry_by_index_no_cache error cases and regular case
+	 */
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          file_system->mft,
+	          file_io_handle,
+	          10,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_entry_free(
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          NULL,
+	          file_io_handle,
+	          0,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_get_mft_entry_by_index_no_cache(
+	          file_system->mft,
+	          file_io_handle,
+	          0,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test non-resident $BITMAP attribute reading
+	 */
+	memset_result = memory_set(
+	                 bitmap_attr_data,
+	                 0,
+	                 72 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( bitmap_attr_data[ 0 ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_BITMAP );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( bitmap_attr_data[ 4 ] ),
+	 72 );
+	bitmap_attr_data[ 8 ] = 1;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( bitmap_attr_data[ 32 ] ),
+	 64 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( bitmap_attr_data[ 40 ] ),
+	 (uint64_t) 4096 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( bitmap_attr_data[ 48 ] ),
+	 (uint64_t) 4096 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( bitmap_attr_data[ 56 ] ),
+	 (uint64_t) 4096 );
+	bitmap_attr_data[ 64 ] = 0x11;
+	bitmap_attr_data[ 65 ] = 0x01;
+	bitmap_attr_data[ 66 ] = 0x01;
+
+	result = libfsntfs_mft_attribute_initialize(
+	          &mft_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_read_data(
+	          mft_attribute,
+	          io_handle,
+	          bitmap_attr_data,
+	          72,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_bitmap_values_initialize(
+	          &bitmap_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_bitmap_values_read_from_mft_attribute(
+	          bitmap_values,
+	          mft_attribute,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Error cases on bitmap_values_read_from_mft_attribute
+	 */
+	result = libfsntfs_bitmap_values_read_from_mft_attribute(
+	          bitmap_values,
+	          mft_attribute,
+	          NULL,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	io_handle->cluster_block_size = 0;
+
+	result = libfsntfs_bitmap_values_read_from_mft_attribute(
+	          bitmap_values,
+	          mft_attribute,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	io_handle->cluster_block_size = 4096;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	mft_attribute->type = LIBFSNTFS_ATTRIBUTE_TYPE_DATA;
+
+	result = libfsntfs_bitmap_values_read_from_mft_attribute(
+	          bitmap_values,
+	          mft_attribute,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	mft_attribute->type = LIBFSNTFS_ATTRIBUTE_TYPE_BITMAP;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_bitmap_values_free(
+	          &bitmap_values,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_free(
+	          &mft_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsntfs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bitmap_values != NULL )
+	{
+		libfsntfs_bitmap_values_free(
+		 &bitmap_values,
+		 NULL );
+	}
+	if( mft_attribute != NULL )
+	{
+		libfsntfs_mft_attribute_free(
+		 &mft_attribute,
+		 NULL );
+	}
+	if( mft_entry != NULL )
+	{
+		libfsntfs_mft_entry_free(
+		 &mft_entry,
+		 NULL );
+	}
+	if( file_system != NULL )
+	{
+		libfsntfs_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		fsntfs_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Helper to write an $I30 index value with configurable name space and optional sub-node VCN
+ * Returns the number of bytes written
+ */
+static size_t fsntfs_test_file_system_write_i30_value(
+               uint8_t *buffer,
+               uint64_t file_reference,
+               uint64_t parent_file_reference,
+               uint8_t name_space,
+               const char *name_ascii,
+               size_t name_length,
+               uint32_t flags,
+               uint64_t sub_node_vcn )
+{
+	size_t entry_size = 0;
+	size_t index      = 0;
+	size_t key_size   = 0;
+
+	key_size   = 66 + ( name_length * 2 );
+	entry_size = ( 16 + key_size + 7 ) & ~( (size_t) 7 );
+
+	if( ( flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
+	{
+		entry_size += 8;
+	}
+	if( memory_set(
+	     buffer,
+	     0,
+	     entry_size ) == NULL )
+	{
+		return( 0 );
+	}
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 0 ] ),
+	 file_reference );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 8 ] ),
+	 (uint16_t) entry_size );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( buffer[ 10 ] ),
+	 (uint16_t) key_size );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 12 ] ),
+	 flags );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( buffer[ 16 ] ),
+	 parent_file_reference );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( buffer[ 16 + 56 ] ),
+	 0x00000020UL );
+	buffer[ 16 + 64 ] = (uint8_t) name_length;
+	buffer[ 16 + 65 ] = name_space;
+
+	for( index = 0;
+	     index < name_length;
+	     index++ )
+	{
+		buffer[ 16 + 66 + ( index * 2 ) ]     = (uint8_t) name_ascii[ index ];
+		buffer[ 16 + 66 + ( index * 2 ) + 1 ] = 0;
+	}
+	if( ( flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
+	{
+		byte_stream_copy_from_uint64_little_endian(
+		 &( buffer[ entry_size - 8 ] ),
+		 sub_node_vcn );
+	}
+	return( entry_size );
+}
+
+/* Tests $I30 directory entries tree with $INDEX_ALLOCATION sub-node, $BITMAP, "." entry, and DOS short name
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_file_system_i30_sub_node_and_short_name(
+     void )
+{
+	uint8_t bitmap_buf[ 8 ]                                    = { 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+	uint8_t index_root_buf[ 512 ];
+	uint8_t volume_data[ 32768 ];
+	uint16_t child_utf16[ 10 ]                                 = { 'c', 'h', 'i', 'l', 'd', '.', 't', 'x', 't', 0 };
+	uint16_t mid_utf16[ 8 ]                                    = { 'm', 'i', 'd', '.', 't', 'x', 't', 0 };
+	uint16_t missing_utf16[ 8 ]                                = { 'z', 'z', 'z', '.', 't', 'x', 't', 0 };
+	libbfio_handle_t *file_io_handle                           = NULL;
+	libcerror_error_t *error                                   = NULL;
+	libfsntfs_directory_entries_tree_t *directory_entries_tree = NULL;
+	libfsntfs_directory_entry_t *directory_entry               = NULL;
+	libfsntfs_file_system_t *file_system                       = NULL;
+	libfsntfs_io_handle_t *io_handle                           = NULL;
+	libfsntfs_mft_entry_t *mft_entry                           = NULL;
+	uint8_t *entry_data                                        = NULL;
+	uint8_t *indx_data                                         = NULL;
+	size_t attr_offset                                         = 0;
+	size_t attr_size                                           = 0;
+	size_t indx_val_offset                                     = 0;
+	size_t root_val_offset                                     = 0;
+	size_t sector_offset                                       = 0;
+	int number_of_entries                                      = 0;
+	int result                                                 = 0;
+
+	result = fsntfs_test_build_synthetic_ntfs_volume(
+	          volume_data,
+	          sizeof( volume_data ) );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Rebuild MFT entry 10 ("sub") with:
+	 * - $INDEX_ROOT (branch node): ".", DOS short name "CHILD~1.TXT" (ref 11),
+	 *   branch entry "mid.txt" (ref 9, sub_node_vcn 0), IS_LAST
+	 * - $INDEX_ALLOCATION ($I30, non-resident at cluster 6)
+	 * - $BITMAP ($I30, resident, bit 0 set)
+	 */
+	entry_data = &( volume_data[ 4096 + ( 10 * 1024 ) ] );
+
+	if( memory_set(
+	     entry_data,
+	     0,
+	     1024 ) == NULL )
+	{
+		goto on_error;
+	}
+
+	attr_offset = 56;
+
+	/* Copy $STANDARD_INFORMATION (type 0x10) + $FILE_NAME (type 0x30) template:
+	 * minimal resident $STANDARD_INFORMATION (72 bytes)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 0x10 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 4 ] ),
+	 96 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 16 ] ),
+	 72 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 20 ] ),
+	 24 );
+	attr_offset += 96;
+
+	/* Build $INDEX_ROOT body
+	 */
+	if( memory_set(
+	     index_root_buf,
+	     0,
+	     sizeof( index_root_buf ) ) == NULL )
+	{
+		goto on_error;
+	}
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 0 ] ),
+	 0x30 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 4 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 8 ] ),
+	 4096 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 12 ] ),
+	 1 );
+
+	root_val_offset = 32;
+	root_val_offset += fsntfs_test_file_system_write_i30_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    LIBFSNTFS_FILE_NAME_SPACE_DOS_WINDOWS,
+	                    ".",
+	                    1,
+	                    0,
+	                    0 );
+	root_val_offset += fsntfs_test_file_system_write_i30_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 11,
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    LIBFSNTFS_FILE_NAME_SPACE_DOS,
+	                    "CHILD~1.TXT",
+	                    11,
+	                    0,
+	                    0 );
+	root_val_offset += fsntfs_test_file_system_write_i30_value(
+	                    &( index_root_buf[ root_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 9,
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    LIBFSNTFS_FILE_NAME_SPACE_DOS_WINDOWS,
+	                    "mid.txt",
+	                    7,
+	                    LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE,
+	                    0 );
+	/* IS_LAST entry (16 bytes)
+	 */
+	byte_stream_copy_from_uint16_little_endian(
+	 &( index_root_buf[ root_val_offset + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ root_val_offset + 12 ] ),
+	 LIBFSNTFS_INDEX_VALUE_FLAG_IS_LAST );
+	root_val_offset += 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 16 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 20 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 24 ] ),
+	 (uint32_t) ( root_val_offset - 16 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( index_root_buf[ 28 ] ),
+	 LIBFSNTFS_INDEX_NODE_FLAG_HAS_ALLOCATION_ATTRIBUTE );
+
+	/* Write resident $INDEX_ROOT (0x90) named "$I30"
+	 */
+	attr_size = ( 32 + root_val_offset + 7 ) & ~( (size_t) 7 );
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_INDEX_ROOT );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 4 ] ),
+	 (uint32_t) attr_size );
+	entry_data[ attr_offset + 9 ] = 4;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 10 ] ),
+	 24 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 14 ] ),
+	 1 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 16 ] ),
+	 (uint32_t) root_val_offset );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 20 ] ),
+	 32 );
+	entry_data[ attr_offset + 24 ] = '$';
+	entry_data[ attr_offset + 26 ] = 'I';
+	entry_data[ attr_offset + 28 ] = '3';
+	entry_data[ attr_offset + 30 ] = '0';
+	if( memory_copy(
+	     &( entry_data[ attr_offset + 32 ] ),
+	     index_root_buf,
+	     root_val_offset ) == NULL )
+	{
+		goto on_error;
+	}
+	attr_offset += attr_size;
+
+	/* Write non-resident $INDEX_ALLOCATION (0xa0) named "$I30" pointing to cluster 6 (1 cluster = 4096 bytes)
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_INDEX_ALLOCATION );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 4 ] ),
+	 80 );
+	entry_data[ attr_offset + 8 ] = 1;
+	entry_data[ attr_offset + 9 ] = 4;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 10 ] ),
+	 64 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 14 ] ),
+	 2 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ attr_offset + 16 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ attr_offset + 24 ] ),
+	 (uint64_t) 0 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 32 ] ),
+	 72 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ attr_offset + 40 ] ),
+	 (uint64_t) 4096 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ attr_offset + 48 ] ),
+	 (uint64_t) 4096 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( entry_data[ attr_offset + 56 ] ),
+	 (uint64_t) 4096 );
+	entry_data[ attr_offset + 64 ] = '$';
+	entry_data[ attr_offset + 66 ] = 'I';
+	entry_data[ attr_offset + 68 ] = '3';
+	entry_data[ attr_offset + 70 ] = '0';
+	entry_data[ attr_offset + 72 ] = 0x11;
+	entry_data[ attr_offset + 73 ] = 1;
+	entry_data[ attr_offset + 74 ] = 6;
+	entry_data[ attr_offset + 75 ] = 0x00;
+	attr_offset += 80;
+
+	/* Write resident $BITMAP (0xb0) named "$I30" with bit 0 set
+	 */
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 LIBFSNTFS_ATTRIBUTE_TYPE_BITMAP );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 4 ] ),
+	 40 );
+	entry_data[ attr_offset + 9 ] = 4;
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 10 ] ),
+	 24 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 14 ] ),
+	 3 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset + 16 ] ),
+	 8 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ attr_offset + 20 ] ),
+	 32 );
+	entry_data[ attr_offset + 24 ] = '$';
+	entry_data[ attr_offset + 26 ] = 'I';
+	entry_data[ attr_offset + 28 ] = '3';
+	entry_data[ attr_offset + 30 ] = '0';
+	if( memory_copy(
+	     &( entry_data[ attr_offset + 32 ] ),
+	     bitmap_buf,
+	     8 ) == NULL )
+	{
+		goto on_error;
+	}
+	attr_offset += 40;
+
+	/* Finalize MFT entry 10
+	 */
+	if( memory_copy(
+	     entry_data,
+	     "FILE",
+	     4 ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 4 ] ),
+	 48 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 6 ] ),
+	 3 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 16 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 18 ] ),
+	 1 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 20 ] ),
+	 56 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 22 ] ),
+	 0x0003 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 28 ] ),
+	 1024 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 44 ] ),
+	 10 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ attr_offset ] ),
+	 0xffffffffUL );
+	attr_offset += 8;
+	byte_stream_copy_from_uint32_little_endian(
+	 &( entry_data[ 24 ] ),
+	 (uint32_t) attr_offset );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 48 ] ),
+	 0x0001 );
+	entry_data[ 50 ] = entry_data[ 510 ];
+	entry_data[ 51 ] = entry_data[ 511 ];
+	entry_data[ 52 ] = entry_data[ 1022 ];
+	entry_data[ 53 ] = entry_data[ 1023 ];
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 510 ] ),
+	 0x0001 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( entry_data[ 1022 ] ),
+	 0x0001 );
+
+	/* Write INDX record at cluster 6 (offset 24576) for VCN 0 containing "child.txt" (Windows namespace)
+	 */
+	indx_data = &( volume_data[ 6 * 4096 ] );
+
+	if( memory_set(
+	     indx_data,
+	     0,
+	     4096 ) == NULL )
+	{
+		goto on_error;
+	}
+	if( memory_copy(
+	     indx_data,
+	     "INDX",
+	     4 ) == NULL )
+	{
+		goto on_error;
+	}
+	byte_stream_copy_from_uint16_little_endian(
+	 &( indx_data[ 4 ] ),
+	 40 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( indx_data[ 6 ] ),
+	 9 );
+	byte_stream_copy_from_uint64_little_endian(
+	 &( indx_data[ 16 ] ),
+	 (uint64_t) 0 );
+
+	indx_val_offset = 88;
+	indx_val_offset += fsntfs_test_file_system_write_i30_value(
+	                    &( indx_data[ indx_val_offset ] ),
+	                    ( (uint64_t) 1 << 48 ) | 11,
+	                    ( (uint64_t) 1 << 48 ) | 10,
+	                    LIBFSNTFS_FILE_NAME_SPACE_WINDOWS,
+	                    "child.txt",
+	                    9,
+	                    0,
+	                    0 );
+	byte_stream_copy_from_uint16_little_endian(
+	 &( indx_data[ indx_val_offset + 8 ] ),
+	 16 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( indx_data[ indx_val_offset + 12 ] ),
+	 LIBFSNTFS_INDEX_VALUE_FLAG_IS_LAST );
+	indx_val_offset += 16;
+
+	byte_stream_copy_from_uint32_little_endian(
+	 &( indx_data[ 24 ] ),
+	 64 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( indx_data[ 28 ] ),
+	 (uint32_t) ( indx_val_offset - 24 ) );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( indx_data[ 32 ] ),
+	 4096 - 24 );
+	byte_stream_copy_from_uint32_little_endian(
+	 &( indx_data[ 36 ] ),
+	 0 );
+
+	byte_stream_copy_from_uint16_little_endian(
+	 &( indx_data[ 40 ] ),
+	 0x0001 );
+
+	for( sector_offset = 510;
+	     sector_offset < 4096;
+	     sector_offset += 512 )
+	{
+		byte_stream_copy_from_uint16_little_endian(
+		 &( indx_data[ sector_offset ] ),
+		 0x0001 );
+	}
+	/* Open synthetic volume and read MFT entry 10's $I30 directory entries tree
+	 */
+	result = fsntfs_test_open_file_io_handle(
+	          &file_io_handle,
+	          volume_data,
+	          sizeof( volume_data ),
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->bytes_per_sector   = 512;
+	io_handle->cluster_block_size = 4096;
+	io_handle->mft_entry_size     = 1024;
+	io_handle->index_entry_size   = 4096;
+
+	result = libfsntfs_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_read_mft(
+	          file_system,
+	          io_handle,
+	          file_io_handle,
+	          4096,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_get_mft_entry_by_index(
+	          file_system,
+	          file_io_handle,
+	          10,
+	          &mft_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "mft_entry",
+	 mft_entry );
+
+	result = libfsntfs_directory_entries_tree_initialize(
+	          &directory_entries_tree,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entries_tree_read_from_i30_index(
+	          directory_entries_tree,
+	          io_handle,
+	          file_io_handle,
+	          mft_entry,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_directory_entries_tree_get_number_of_entries(
+	          directory_entries_tree,
+	          &number_of_entries,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "number_of_entries",
+	 number_of_entries,
+	 2 );
+
+	/* Index 0 is "mid.txt" from root node
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_index(
+	          directory_entries_tree,
+	          file_io_handle,
+	          0,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Index 1 is "child.txt" from VCN 0 sub-node, merged with DOS short name "CHILD~1.TXT"
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_index(
+	          directory_entries_tree,
+	          file_io_handle,
+	          1,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry->short_file_name_values",
+	 directory_entry->short_file_name_values );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Lookup "child.txt" by UTF-8 name (descends into sub-node VCN 0 + attaches short name)
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          (uint8_t *) "child.txt",
+	          9,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry->short_file_name_values",
+	 directory_entry->short_file_name_values );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Lookup "mid.txt" and missing "zzz.txt" by UTF-8 name
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          (uint8_t *) "mid.txt",
+	          7,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf8_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          (uint8_t *) "zzz.txt",
+	          7,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Lookup "child.txt", "mid.txt", and "zzz.txt" by UTF-16 name
+	 */
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          child_utf16,
+	          9,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry",
+	 directory_entry );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "directory_entry->short_file_name_values",
+	 directory_entry->short_file_name_values );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          mid_utf16,
+	          7,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entry_free(
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_directory_entries_tree_get_entry_by_utf16_name(
+	          directory_entries_tree,
+	          file_io_handle,
+	          missing_utf16,
+	          7,
+	          &directory_entry,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Clean up (mft_entry is owned by file_system cache)
+	 */
+	mft_entry = NULL;
+
+	result = libfsntfs_directory_entries_tree_free(
+	          &directory_entries_tree,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_file_system_free(
+	          &file_system,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsntfs_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( directory_entry != NULL )
+	{
+		libfsntfs_directory_entry_free(
+		 &directory_entry,
+		 NULL );
+	}
+	if( directory_entries_tree != NULL )
+	{
+		libfsntfs_directory_entries_tree_free(
+		 &directory_entries_tree,
+		 NULL );
+	}
+	if( file_system != NULL )
+	{
+		libfsntfs_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		fsntfs_test_close_file_io_handle(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -2035,6 +3541,14 @@ int main(
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_file_system_operations",
 	 fsntfs_test_file_system_operations );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_file_system_attribute_list_and_bitmap",
+	 fsntfs_test_file_system_attribute_list_and_bitmap );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_file_system_i30_sub_node_and_short_name",
+	 fsntfs_test_file_system_i30_sub_node_and_short_name );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 

@@ -34,6 +34,7 @@
 #include "fsntfs_test_unused.h"
 
 #include "../libfsntfs/libfsntfs_index.h"
+#include "../libfsntfs/libfsntfs_index_root_header.h"
 #include "../libfsntfs/libfsntfs_io_handle.h"
 #include "../libfsntfs/libfsntfs_mft_attribute.h"
 
@@ -321,7 +322,7 @@ int fsntfs_test_index_initialize(
 
 	/* Test libfsntfs_index_initialize with memcpy failing
 	 */
-	fsntfs_test_memset_attempts_before_fail = 0;
+	fsntfs_test_memcpy_attempts_before_fail = 0;
 
 	result = libfsntfs_index_initialize(
 	          &index,
@@ -435,6 +436,348 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_index getters and error cases
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_index_getters(
+     void )
+{
+	libcerror_error_t *error         = NULL;
+	libfsntfs_index_t *index         = NULL;
+	libfsntfs_index_node_t *sub_node = NULL;
+	libfsntfs_io_handle_t *io_handle = NULL;
+	uint32_t attribute_type          = 0;
+	uint32_t collation_type          = 0;
+	uint32_t index_entry_size        = 0;
+	int result                       = 0;
+
+	/* Initialize test
+	 */
+	result = libfsntfs_io_handle_initialize(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	io_handle->cluster_block_size = 4096;
+
+	result = libfsntfs_index_initialize(
+	          &index,
+	          io_handle,
+	          (uint8_t *) "$I30",
+	          5,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libfsntfs_index_get_index_entry_size with missing root_header
+	 */
+	result = libfsntfs_index_get_index_entry_size(
+	          index,
+	          &index_entry_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_root_header_initialize(
+	          &( index->root_header ),
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test libfsntfs_index_get_index_entry_size
+	 */
+	result = libfsntfs_index_get_index_entry_size(
+	          index,
+	          &index_entry_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_index_get_index_entry_size(
+	          NULL,
+	          &index_entry_size,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_get_index_entry_size(
+	          index,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsntfs_index_get_attribute_type error cases
+	 */
+	result = libfsntfs_index_get_attribute_type(
+	          NULL,
+	          &attribute_type,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_get_attribute_type(
+	          index,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsntfs_index_get_collation_type error cases
+	 */
+	result = libfsntfs_index_get_collation_type(
+	          NULL,
+	          &collation_type,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_get_collation_type(
+	          index,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsntfs_index_sub_node_is_allocated error cases
+	 */
+	result = libfsntfs_index_sub_node_is_allocated(
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_sub_node_is_allocated(
+	          index,
+	          -1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsntfs_index_get_sub_node error cases
+	 */
+	result = libfsntfs_index_get_sub_node(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          0,
+	          &sub_node,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_get_sub_node(
+	          index,
+	          NULL,
+	          NULL,
+	          0,
+	          0,
+	          &sub_node,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test libfsntfs_index_read / read_root_header / read_root_node / read_bitmap error cases
+	 */
+	result = libfsntfs_index_read(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_read(
+	          index,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_read_root_header(
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_read_root_node(
+	          NULL,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_index_read_bitmap(
+	          NULL,
+	          NULL,
+	          NULL,
+	          0,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libfsntfs_index_free(
+	          &index,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_io_handle_free(
+	          &io_handle,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( index != NULL )
+	{
+		libfsntfs_index_free(
+		 &index,
+		 NULL );
+	}
+	if( io_handle != NULL )
+	{
+		libfsntfs_io_handle_free(
+		 &io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -461,6 +804,10 @@ int main(
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_index_free",
 	 fsntfs_test_index_free );
+
+	FSNTFS_TEST_RUN(
+	 "libfsntfs_index_getters",
+	 fsntfs_test_index_getters );
 
 	/* TODO: add tests for libfsntfs_index_read
 	 */

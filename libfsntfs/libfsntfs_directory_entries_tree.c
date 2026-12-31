@@ -346,7 +346,7 @@ int libfsntfs_directory_entries_tree_insert_index_value(
 		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_directory_entry_compare_by_file_reference,
 		          &upper_node,
 		          (intptr_t **) &existing_directory_entry,
-		          error ) ;
+		          error );
 
 		if( result == -1 )
 		{
@@ -1454,7 +1454,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf8_name(
 		{
 			result = libcdata_btree_get_value_by_value(
 			          directory_entries_tree->short_names_tree,
-			          (intptr_t *) directory_entry,
+			          (intptr_t *) safe_directory_entry,
 			          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_directory_entry_compare_by_file_reference,
 			          &upper_node,
 			          (intptr_t **) &existing_directory_entry,
@@ -1862,8 +1862,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 
 			goto on_error;
 		}
-		if( ( ( index_value->flags & LIBFSNTFS_INDEX_VALUE_FLAG_IS_BRANCH_NODE ) != 0 )
-		 || ( compare_result != LIBUNA_COMPARE_EQUAL ) )
+		if( compare_result != LIBUNA_COMPARE_EQUAL )
 		{
 			if( libfsntfs_file_name_values_free(
 			     &file_name_values,
@@ -1926,7 +1925,7 @@ int libfsntfs_directory_entries_tree_get_entry_from_index_node_by_utf16_name(
 		{
 			result = libcdata_btree_get_value_by_value(
 			          directory_entries_tree->short_names_tree,
-			          (intptr_t *) directory_entry,
+			          (intptr_t *) safe_directory_entry,
 			          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_directory_entry_compare_by_file_reference,
 			          &upper_node,
 			          (intptr_t **) &existing_directory_entry,
@@ -2443,7 +2442,7 @@ int libfsntfs_directory_entries_tree_read_element_data(
 		          (int (*)(intptr_t *, intptr_t *, libcerror_error_t **)) &libfsntfs_directory_entry_compare_by_file_reference,
 		          &upper_node,
 		          (intptr_t **) &existing_directory_entry,
-		          error ) ;
+		          error );
 
 		if( result == -1 )
 		{

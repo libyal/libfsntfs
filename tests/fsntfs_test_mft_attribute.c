@@ -763,6 +763,64 @@ int fsntfs_test_mft_attribute_read_data(
 	libcerror_error_free(
 	 &error );
 
+	/* Test error case where non-resident allocated data size value exceeds INT64_MAX
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsntfs_test_mft_attribute_data2[ 40 ] ),
+	 0xffffffffffffffffULL );
+
+	result = libfsntfs_mft_attribute_read_data(
+	          mft_attribute,
+	          io_handle,
+	          fsntfs_test_mft_attribute_data2,
+	          72,
+	          &error );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsntfs_test_mft_attribute_data2[ 40 ] ),
+	 0x000000000aa80000ULL );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error case where non-resident data size value exceeds INT64_MAX
+	 */
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsntfs_test_mft_attribute_data2[ 48 ] ),
+	 0xffffffffffffffffULL );
+
+	result = libfsntfs_mft_attribute_read_data(
+	          mft_attribute,
+	          io_handle,
+	          fsntfs_test_mft_attribute_data2,
+	          72,
+	          &error );
+
+	byte_stream_copy_from_uint64_little_endian(
+	 &( fsntfs_test_mft_attribute_data2[ 48 ] ),
+	 0x000000000aa80000ULL );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test error case where non-resident valid data size value is invalid
 	 */
 	byte_stream_copy_from_uint64_little_endian(
@@ -2470,6 +2528,637 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_mft_attribute_clone function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_clone(
+     libfsntfs_mft_attribute_t *mft_attribute1,
+     libfsntfs_mft_attribute_t *mft_attribute2 )
+{
+	libcerror_error_t *error                         = NULL;
+	libfsntfs_mft_attribute_t *destination_attribute = NULL;
+	int result                                       = 0;
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+	int number_of_malloc_fail_tests                  = 4;
+	int test_number                                  = 0;
+#endif
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_mft_attribute_clone(
+	          &destination_attribute,
+	          mft_attribute1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_attribute",
+	 destination_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_free(
+	          &destination_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "destination_attribute",
+	 destination_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_clone(
+	          &destination_attribute,
+	          mft_attribute2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "destination_attribute",
+	 destination_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_free(
+	          &destination_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "destination_attribute",
+	 destination_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_clone(
+	          &destination_attribute,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "destination_attribute",
+	 destination_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_clone(
+	          NULL,
+	          mft_attribute1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	destination_attribute = (libfsntfs_mft_attribute_t *) 0x12345678UL;
+
+	result = libfsntfs_mft_attribute_clone(
+	          &destination_attribute,
+	          mft_attribute1,
+	          &error );
+
+	destination_attribute = NULL;
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsntfs_mft_attribute_clone with malloc failing
+		 */
+		fsntfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsntfs_mft_attribute_clone(
+		          &destination_attribute,
+		          mft_attribute1,
+		          &error );
+
+		if( fsntfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsntfs_test_malloc_attempts_before_fail = -1;
+
+			if( destination_attribute != NULL )
+			{
+				libfsntfs_mft_attribute_free(
+				 &destination_attribute,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "destination_attribute",
+			 destination_attribute );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libfsntfs_mft_attribute_clone with malloc failing on non-resident attribute
+		 */
+		fsntfs_test_malloc_attempts_before_fail = test_number;
+
+		result = libfsntfs_mft_attribute_clone(
+		          &destination_attribute,
+		          mft_attribute2,
+		          &error );
+
+		if( fsntfs_test_malloc_attempts_before_fail != -1 )
+		{
+			fsntfs_test_malloc_attempts_before_fail = -1;
+
+			if( destination_attribute != NULL )
+			{
+				libfsntfs_mft_attribute_free(
+				 &destination_attribute,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "destination_attribute",
+			 destination_attribute );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#if defined( OPTIMIZATION_DISABLED )
+
+	for( test_number = 0;
+	     test_number < 3;
+	     test_number++ )
+	{
+		/* Test libfsntfs_mft_attribute_clone with memcpy failing
+		 */
+		fsntfs_test_memcpy_attempts_before_fail = test_number;
+
+		result = libfsntfs_mft_attribute_clone(
+		          &destination_attribute,
+		          mft_attribute1,
+		          &error );
+
+		if( fsntfs_test_memcpy_attempts_before_fail != -1 )
+		{
+			fsntfs_test_memcpy_attempts_before_fail = -1;
+
+			if( destination_attribute != NULL )
+			{
+				libfsntfs_mft_attribute_free(
+				 &destination_attribute,
+				 NULL );
+			}
+		}
+		else
+		{
+			FSNTFS_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			FSNTFS_TEST_ASSERT_IS_NULL(
+			 "destination_attribute",
+			 destination_attribute );
+
+			FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( destination_attribute != NULL )
+	{
+		libfsntfs_mft_attribute_free(
+		 &destination_attribute,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfsntfs_mft_attribute_get_next_attribute and libfsntfs_mft_attribute_append_to_chain functions
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_mft_attribute_chain(
+     libfsntfs_mft_attribute_t *mft_attribute2 )
+{
+	libcerror_error_t *error                    = NULL;
+	libfsntfs_mft_attribute_t *chain_head       = NULL;
+	libfsntfs_mft_attribute_t *first_attribute  = NULL;
+	libfsntfs_mft_attribute_t *middle_attribute = NULL;
+	libfsntfs_mft_attribute_t *next_attribute   = NULL;
+	libfsntfs_mft_attribute_t *second_attribute = NULL;
+	libfsntfs_mft_attribute_t *wrong_type_attr  = NULL;
+	int result                                  = 0;
+
+	/* Initialize test
+	 */
+	result = libfsntfs_mft_attribute_clone(
+	          &first_attribute,
+	          mft_attribute2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_clone(
+	          &second_attribute,
+	          mft_attribute2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_clone(
+	          &middle_attribute,
+	          mft_attribute2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_clone(
+	          &wrong_type_attr,
+	          mft_attribute2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	first_attribute->data_first_vcn  = 0;
+	middle_attribute->data_first_vcn = 10;
+	second_attribute->data_first_vcn = 20;
+	wrong_type_attr->type            = LIBFSNTFS_ATTRIBUTE_TYPE_FILE_NAME;
+
+	/* Test regular cases: insert at head, append at end, insert in middle
+	 */
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          second_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          first_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          middle_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_mft_attribute_get_next_attribute(
+	          chain_head,
+	          &next_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INTPTR(
+	 "next_attribute",
+	 (intptr_t) next_attribute,
+	 (intptr_t) middle_attribute );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_mft_attribute_get_next_attribute(
+	          NULL,
+	          &next_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_get_next_attribute(
+	          chain_head,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          NULL,
+	          second_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test appending attribute of different type
+	 */
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          wrong_type_attr,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test appending already-chained attribute
+	 */
+	result = libfsntfs_mft_attribute_append_to_chain(
+	          &chain_head,
+	          second_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	first_attribute->next_attribute  = NULL;
+	middle_attribute->next_attribute = NULL;
+	second_attribute->next_attribute = NULL;
+
+	result = libfsntfs_mft_attribute_free(
+	          &wrong_type_attr,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_free(
+	          &middle_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_free(
+	          &second_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfsntfs_mft_attribute_free(
+	          &first_attribute,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( wrong_type_attr != NULL )
+	{
+		libfsntfs_mft_attribute_free(
+		 &wrong_type_attr,
+		 NULL );
+	}
+	if( middle_attribute != NULL )
+	{
+		middle_attribute->next_attribute = NULL;
+
+		libfsntfs_mft_attribute_free(
+		 &middle_attribute,
+		 NULL );
+	}
+	if( first_attribute != NULL )
+	{
+		first_attribute->next_attribute = NULL;
+
+		libfsntfs_mft_attribute_free(
+		 &first_attribute,
+		 NULL );
+	}
+	if( second_attribute != NULL )
+	{
+		second_attribute->next_attribute = NULL;
+
+		libfsntfs_mft_attribute_free(
+		 &second_attribute,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBFSNTFS_DLL_IMPORT ) */
 
 /* The main program
@@ -2672,11 +3361,16 @@ int main(
 	 fsntfs_test_mft_attribute_get_data_extents_array,
 	 mft_attribute2 );
 
-	/* TODO add tests for libfsntfs_mft_attribute_get_next_attribute
-	 */
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_clone",
+	 fsntfs_test_mft_attribute_clone,
+	 mft_attribute1,
+	 mft_attribute2 );
 
-	/* TODO add tests for libfsntfs_mft_attribute_append_to_chain
-	 */
+	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_mft_attribute_get_next_attribute",
+	 fsntfs_test_mft_attribute_chain,
+	 mft_attribute2 );
 
 	/* Clean up
 	 */

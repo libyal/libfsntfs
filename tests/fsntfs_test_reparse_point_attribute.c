@@ -124,6 +124,79 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfsntfs_reparse_point_attribute_get_compression_method function
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_reparse_point_attribute_get_compression_method(
+     libfsntfs_attribute_t *attribute )
+{
+	libcerror_error_t *error    = NULL;
+	uint32_t compression_method = 0;
+	int result                  = 0;
+
+	/* Test regular cases
+	 */
+	result = libfsntfs_reparse_point_attribute_get_compression_method(
+	          attribute,
+	          &compression_method,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_NOT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libfsntfs_reparse_point_attribute_get_compression_method(
+	          NULL,
+	          &compression_method,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_reparse_point_attribute_get_compression_method(
+	          attribute,
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* Tests the libfsntfs_reparse_point_attribute_get_utf8_substitute_name_size function
  * Returns 1 if successful or 0 if not
  */
@@ -1031,6 +1104,11 @@ int main(
 	 attribute );
 
 	FSNTFS_TEST_RUN_WITH_ARGS(
+	 "libfsntfs_reparse_point_attribute_get_compression_method",
+	 fsntfs_test_reparse_point_attribute_get_compression_method,
+	 attribute );
+
+	FSNTFS_TEST_RUN_WITH_ARGS(
 	 "libfsntfs_reparse_point_attribute_get_utf8_substitute_name_size",
 	 fsntfs_test_reparse_point_attribute_get_utf8_substitute_name_size,
 	 attribute );
@@ -1141,13 +1219,13 @@ on_error:
 	{
 		libfsntfs_internal_attribute_free(
 		 (libfsntfs_internal_attribute_t **) &attribute,
-		 &error );
+		 NULL );
 	}
 	if( mft_attribute != NULL )
 	{
 		libfsntfs_mft_attribute_free(
 		 &mft_attribute,
-		 &error );
+		 NULL );
 	}
 	if( io_handle != NULL )
 	{

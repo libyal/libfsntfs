@@ -31,6 +31,10 @@
 #include <stdlib.h>
 #endif
 
+#if defined( HAVE_UNISTD_H )
+#include <unistd.h>
+#endif
+
 #include "fsntfs_test_functions.h"
 #include "fsntfs_test_getopt.h"
 #include "fsntfs_test_libbfio.h"
@@ -1016,6 +1020,278 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+
+/* Tests signature check functions with synthetic temporary files
+ * Returns 1 if successful or 0 if not
+ */
+int fsntfs_test_check_signatures_synthetic_files(
+     void )
+{
+	uint8_t synthetic_volume_data[ 32768 ];
+	char volume_filename[ 64 ];
+	char mft_filename[ 64 ];
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+	wchar_t wide_filename[ 64 ];
+#endif
+
+	libcerror_error_t *error = NULL;
+	int mft_file_created     = 0;
+	int result               = 0;
+	int volume_file_created  = 0;
+
+	result = fsntfs_test_build_synthetic_ntfs_volume(
+	          synthetic_volume_data,
+	          32768 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fsntfs_test_create_temp_file(
+	          volume_filename,
+	          64,
+	          synthetic_volume_data,
+	          32768,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	volume_file_created = 1;
+
+	result = fsntfs_test_create_temp_file(
+	          mft_filename,
+	          64,
+	          &( synthetic_volume_data[ 4096 ] ),
+	          12288,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	mft_file_created = 1;
+
+	/* Test volume signature functions with temp file
+	 */
+	result = fsntfs_test_check_volume_signature(
+	          volume_filename );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = fsntfs_test_check_volume_signature_wide(
+	          volume_filename );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	result = fsntfs_test_check_volume_signature_file_io_handle(
+	          volume_filename );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test MFT metadata file signature functions with temp file
+	 */
+	result = libfsntfs_check_mft_metadata_file_signature(
+	          mft_filename,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_check_mft_metadata_file_signature(
+	          volume_filename,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+
+	fsntfs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsntfs_check_mft_metadata_file_signature(
+	          mft_filename,
+	          &error );
+
+	if( fsntfs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsntfs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
+
+#if defined( HAVE_WIDE_CHARACTER_TYPE )
+
+	result = fsntfs_test_get_wide_source(
+	          mft_filename,
+	          wide_filename,
+	          64,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_check_mft_metadata_file_signature_wide(
+	          wide_filename,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_check_mft_metadata_file_signature_wide(
+	          NULL,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libfsntfs_check_mft_metadata_file_signature_wide(
+	          L"",
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+
+	fsntfs_test_malloc_attempts_before_fail = 0;
+
+	result = libfsntfs_check_mft_metadata_file_signature_wide(
+	          wide_filename,
+	          &error );
+
+	if( fsntfs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsntfs_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
+
+#endif /* defined( HAVE_WIDE_CHARACTER_TYPE ) */
+
+	unlink(
+	 mft_filename );
+	unlink(
+	 volume_filename );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( mft_file_created != 0 )
+	{
+		unlink(
+		 mft_filename );
+	}
+	if( volume_file_created != 0 )
+	{
+		unlink(
+		 volume_filename );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1078,9 +1354,9 @@ int main(
 		 result,
 		 1 );
 
-	        FSNTFS_TEST_ASSERT_IS_NULL(
-	         "error",
-	         error );
+		FSNTFS_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
 	}
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_get_version",
@@ -1101,6 +1377,15 @@ int main(
 	FSNTFS_TEST_RUN(
 	 "libfsntfs_check_volume_signature_file_io_handle",
 	 fsntfs_test_check_volume_signature_file_io_handle_memory );
+
+#if defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	if( source == NULL )
+	{
+		FSNTFS_TEST_RUN(
+		 "libfsntfs_check_signatures_synthetic_files",
+		 fsntfs_test_check_signatures_synthetic_files );
+	}
+#endif /* defined( HAVE_MKSTEMP ) && defined( HAVE_UNLINK ) && !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 	if( ( source != NULL )

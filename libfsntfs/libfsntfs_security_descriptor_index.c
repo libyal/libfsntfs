@@ -602,6 +602,17 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 	}
 	if( compare_result == LIBCDATA_COMPARE_EQUAL )
 	{
+		if( security_descriptor_index_value->data_offset > (uint64_t) INT64_MAX )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid security descriptor stream ($SDS) data offset value out of bounds.",
+			 function );
+
+			goto on_error;
+		}
 		if( security_descriptor_index_value->data_size < (uint32_t) ( sizeof( fsntfs_secure_index_value_t ) + 20 ) )
 		{
 			libcerror_error_set(
@@ -611,6 +622,17 @@ int libfsntfs_security_descriptor_index_get_entry_from_index_node_by_identifier(
 			 "%s: unsupported security descriptor stream ($SDS) data size: %" PRIu32 ".",
 			 function,
 			 security_descriptor_index_value->data_size );
+
+			goto on_error;
+		}
+		if( security_descriptor_index_value->data_offset > ( (uint64_t) INT64_MAX - security_descriptor_index_value->data_size ) )
+		{
+			libcerror_error_set(
+			 error,
+			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			 LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS,
+			 "%s: invalid security descriptor stream ($SDS) data offset value out of bounds.",
+			 function );
 
 			goto on_error;
 		}

@@ -104,7 +104,11 @@ check_PROGRAMS = \
 	fsntfs_test_support \
 	fsntfs_test_tools_bodyfile \
 	fsntfs_test_tools_digest_hash \
+	fsntfs_test_tools_getopt \
 	fsntfs_test_tools_info_handle \
+	fsntfs_test_tools_mount_file_entry \
+	fsntfs_test_tools_mount_file_system \
+	fsntfs_test_tools_mount_handle \
 	fsntfs_test_tools_mount_path_string \
 	fsntfs_test_tools_output \
 	fsntfs_test_tools_path_string \
@@ -1017,8 +1021,8 @@ fsntfs_test_standard_information_values_LDADD = \
 	@LIBCERROR_LIBADD@
 
 fsntfs_test_support_SOURCES = \
-	fsntfs_test_getopt.c fsntfs_test_getopt.h \
 	fsntfs_test_functions.c fsntfs_test_functions.h \
+	fsntfs_test_getopt.c fsntfs_test_getopt.h \
 	fsntfs_test_libbfio.h \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libclocale.h \
@@ -1047,6 +1051,7 @@ fsntfs_test_tools_bodyfile_SOURCES = \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libcpath.h \
 	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
 	fsntfs_test_tools_bodyfile.c \
 	fsntfs_test_unused.h
 
@@ -1065,12 +1070,24 @@ fsntfs_test_tools_digest_hash_SOURCES = \
 fsntfs_test_tools_digest_hash_LDADD = \
 	@LIBCERROR_LIBADD@
 
+fsntfs_test_tools_getopt_SOURCES = \
+	../fsntfstools/fsntfstools_getopt.c ../fsntfstools/fsntfstools_getopt.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_tools_getopt.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_tools_getopt_LDADD = \
+	@LIBCERROR_LIBADD@
+
 fsntfs_test_tools_info_handle_SOURCES = \
 	../fsntfstools/bodyfile.c ../fsntfstools/bodyfile.h \
 	../fsntfstools/digest_hash.c ../fsntfstools/digest_hash.h \
 	../fsntfstools/info_handle.c ../fsntfstools/info_handle.h \
 	../fsntfstools/path_string.c ../fsntfstools/path_string.h \
+	fsntfs_test_functions.c fsntfs_test_functions.h \
+	fsntfs_test_libbfio.h \
 	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
 	fsntfs_test_macros.h \
 	fsntfs_test_memory.c fsntfs_test_memory.h \
 	fsntfs_test_tools_info_handle.c \
@@ -1085,6 +1102,82 @@ fsntfs_test_tools_info_handle_LDADD = \
 	@LIBFGUID_LIBADD@ \
 	@LIBFDATETIME_LIBADD@ \
 	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
+fsntfs_test_tools_mount_file_entry_SOURCES = \
+	../fsntfstools/mount_file_entry.c ../fsntfstools/mount_file_entry.h \
+	../fsntfstools/mount_file_system.c ../fsntfstools/mount_file_system.h \
+	../fsntfstools/mount_path_string.c ../fsntfstools/mount_path_string.h \
+	fsntfs_test_functions.c fsntfs_test_functions.h \
+	fsntfs_test_libbfio.h \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_tools_mount_file_entry.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_tools_mount_file_entry_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
+fsntfs_test_tools_mount_file_system_SOURCES = \
+	../fsntfstools/mount_file_system.c ../fsntfstools/mount_file_system.h \
+	../fsntfstools/mount_path_string.c ../fsntfstools/mount_path_string.h \
+	fsntfs_test_functions.c fsntfs_test_functions.h \
+	fsntfs_test_libbfio.h \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_tools_mount_file_system.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_tools_mount_file_system_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libfsntfs/libfsntfs.la \
+	@LIBCERROR_LIBADD@
+
+fsntfs_test_tools_mount_handle_SOURCES = \
+	../fsntfstools/mount_file_entry.c ../fsntfstools/mount_file_entry.h \
+	../fsntfstools/mount_file_system.c ../fsntfstools/mount_file_system.h \
+	../fsntfstools/mount_handle.c ../fsntfstools/mount_handle.h \
+	../fsntfstools/mount_path_string.c ../fsntfstools/mount_path_string.h \
+	fsntfs_test_functions.c fsntfs_test_functions.h \
+	fsntfs_test_libbfio.h \
+	fsntfs_test_libcerror.h \
+	fsntfs_test_libfsntfs.h \
+	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
+	fsntfs_test_tools_mount_handle.c \
+	fsntfs_test_unused.h
+
+fsntfs_test_tools_mount_handle_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
 	@LIBCFILE_LIBADD@ \
 	@LIBUNA_LIBADD@ \
 	@LIBCSPLIT_LIBADD@ \
@@ -1098,6 +1191,7 @@ fsntfs_test_tools_mount_path_string_SOURCES = \
 	../fsntfstools/mount_path_string.c ../fsntfstools/mount_path_string.h \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
 	fsntfs_test_tools_mount_path_string.c \
 	fsntfs_test_unused.h
 
@@ -1123,6 +1217,7 @@ fsntfs_test_tools_path_string_SOURCES = \
 	fsntfs_test_libcerror.h \
 	fsntfs_test_libcpath.h \
 	fsntfs_test_macros.h \
+	fsntfs_test_memory.c fsntfs_test_memory.h \
 	fsntfs_test_tools_path_string.c \
 	fsntfs_test_unused.h
 
@@ -1191,8 +1286,8 @@ fsntfs_test_volume_SOURCES = \
 	fsntfs_test_macros.h \
 	fsntfs_test_memory.c fsntfs_test_memory.h \
 	fsntfs_test_rwlock.c fsntfs_test_rwlock.h \
-	fsntfs_test_volume.c \
-	fsntfs_test_unused.h
+	fsntfs_test_unused.h \
+	fsntfs_test_volume.c
 
 fsntfs_test_volume_LDADD = \
 	@LIBBFIO_LIBADD@ \
@@ -1293,6 +1388,7 @@ atconfig: $(top_builddir)/config.status
 check-build: $(check_PROGRAMS)
 
 check-local: $(check_AUTOTESTS)
+	@find $(top_builddir) -name '*.gcda' -type f -exec rm -f {} +
 	@fail=0; \
 	for test_suite in $(check_AUTOTESTS); do \
 		$(AM_TESTS_ENVIRONMENT) $(SHELL) "./$$test_suite" $(TESTSUITEFLAGS) || fail=1; \

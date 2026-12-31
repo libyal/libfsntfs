@@ -30,6 +30,7 @@
 #include "fsntfs_test_libcerror.h"
 #include "fsntfs_test_libfsntfs.h"
 #include "fsntfs_test_macros.h"
+#include "fsntfs_test_memory.h"
 #include "fsntfs_test_unused.h"
 
 #include "../fsntfstools/bodyfile.h"
@@ -48,10 +49,15 @@ int fsntfs_test_tools_bodyfile_path_string_copy_from_file_entry_path(
 	system_character_t file_entry_path1[ 5 ] = { 't', 'e', 's', 't', 0 };
 	system_character_t file_entry_path2[ 5 ] = { 't', 'e', 0x03, 't', 0 };
 	system_character_t file_entry_path4[ 5 ] = { 't', 'e', '\\', 't', 0 };
+	system_character_t file_entry_path5[ 5 ] = { 't', 'e', '|', 't', 0 };
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	system_character_t invalid_path[ 3 ]     = { 't', (system_character_t) 0xff, 0 };
+#endif
 	system_character_t expected_path1[ 5 ]   = { 't', 'e', 's', 't', 0 };
 	system_character_t expected_path2[ 8 ]   = { 't', 'e', '\\', 'x', '0', '3', 't', 0 };
 	system_character_t expected_path3[ 14 ]  = { 't', 'e', '\\', 'U', '0', '0', '0', '0', '2', '0', '2', '8', 't', 0 };
 	system_character_t expected_path4[ 6 ]   = { 't', 'e', '\\', '\\', 't', 0 };
+	system_character_t expected_path5[ 6 ]   = { 't', 'e', '\\', '|', 't', 0 };
 	libcerror_error_t *error                 = NULL;
 	system_character_t *path                 = NULL;
 	size_t path_size                         = 0;
@@ -233,8 +239,40 @@ int fsntfs_test_tools_bodyfile_path_string_copy_from_file_entry_path(
 
 	path = NULL;
 
-/* TODO add test for escaping |
- */
+	result = bodyfile_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path5,
+	          4,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "path",
+	 path );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          path,
+	          expected_path5,
+	          6 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	memory_free(
+	 path );
+
+	path = NULL;
 
 	/* Test error cases
 	 */
@@ -332,6 +370,88 @@ int fsntfs_test_tools_bodyfile_path_string_copy_from_file_entry_path(
 
 	libcerror_error_free(
 	 &error );
+
+	result = bodyfile_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          (size_t) ( ( SSIZE_MAX - 1 ) / ( sizeof( system_character_t ) * 10 ) ) + 1,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if !defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = bodyfile_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          invalid_path,
+	          2,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+#endif /* !defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
+#if defined( HAVE_FSNTFS_TEST_MEMORY )
+	fsntfs_test_malloc_attempts_before_fail = 0;
+
+	result = bodyfile_path_string_copy_from_file_entry_path(
+	          &path,
+	          &path_size,
+	          file_entry_path1,
+	          4,
+	          &error );
+
+	if( fsntfs_test_malloc_attempts_before_fail != -1 )
+	{
+		fsntfs_test_malloc_attempts_before_fail = -1;
+
+		if( path != NULL )
+		{
+			memory_free(
+			 path );
+
+			path = NULL;
+		}
+	}
+	else
+	{
+		FSNTFS_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FSNTFS_TEST_ASSERT_IS_NULL(
+		 "path",
+		 path );
+
+		FSNTFS_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_FSNTFS_TEST_MEMORY ) */
 
 	return( 1 );
 
