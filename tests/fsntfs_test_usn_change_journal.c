@@ -844,6 +844,25 @@ int fsntfs_test_usn_change_journal_read_usn_record(
 	 "error",
 	 error );
 
+	result = libfsntfs_usn_change_journal_get_offset(
+	          usn_change_journal,
+	          &offset,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 4096 + 64 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test reading record 2 with buffer too small
 	 */
 	read_count = libfsntfs_usn_change_journal_read_usn_record(
@@ -881,6 +900,25 @@ int fsntfs_test_usn_change_journal_read_usn_record(
 	 "error",
 	 error );
 
+	result = libfsntfs_usn_change_journal_get_offset(
+	          usn_change_journal,
+	          &offset,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 4096 + 128 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	/* Test reading record 3 (skips zero padding at end of block 0, reads block 1)
 	 */
 	read_count = libfsntfs_usn_change_journal_read_usn_record(
@@ -893,6 +931,25 @@ int fsntfs_test_usn_change_journal_read_usn_record(
 	 "read_count",
 	 read_count,
 	 (ssize_t) 72 );
+
+	FSNTFS_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfsntfs_usn_change_journal_get_offset(
+	          usn_change_journal,
+	          &offset,
+	          &error );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FSNTFS_TEST_ASSERT_EQUAL_INT64(
+	 "offset",
+	 offset,
+	 (int64_t) 8192 + 72 );
 
 	FSNTFS_TEST_ASSERT_IS_NULL(
 	 "error",
